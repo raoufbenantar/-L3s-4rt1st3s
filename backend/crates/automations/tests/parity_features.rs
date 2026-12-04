@@ -8,19 +8,44 @@ use matchpay_automations::bank_match::features::{line_feature_rows, FEATURES};
 use matchpay_automations::bank_match::index::CustomerIndex;
 use matchpay_automations::bank_match::model::MatchModel;
 use matchpay_collect::load_dataset;
+use serde::de::{MapAccess, Visitor};
 use serde::Deserialize;
 
 fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
+/// Candidate rows of one line in the oracle's (Python dict insertion) order.
+struct Ordered(Vec<(String, Vec<f64>)>);
+
+impl<'de> Deserialize<'de> for Ordered {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct V;
+        impl<'de> Visitor<'de> for V {
+            type Value = Ordered;
+            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+                f.write_str("a map of customer key to feature vector")
+            }
+            fn visit_map<A: MapAccess<'de>>(self, mut m: A) -> Result<Ordered, A::Error> {
+                let mut rows = Vec::new();
+                while let Some(kv) = m.next_entry::<String, Vec<f64>>()? {
+                    rows.push(kv);
+                }
+                Ok(Ordered(rows))
+            }
+        }
+        d.deserialize_map(V)
+    }
+}
+
 #[derive(Deserialize)]
 struct Reference {
-    features_first_60: BTreeMap<String, BTreeMap<String, Vec<f64>>>,
+    features_first_60: BTreeMap<String, Ordered>,
 }
 
 /// `rules.classify_line` restricted to what the fixture needs: a credit is a customer payment
 /// (debits, the only other branch, never reach feature extraction). The full port is Task 5.
+// TODO(task 5): use rules::classify_line
 fn is_customer_payment(amount: i64) -> bool {
     amount > 0
 }
@@ -36,12 +61,9 @@ fn check(set: &str) {
         let want = &reference.features_first_60[&line.line_id];
         let rows = line_feature_rows(line, &index, 12);
         let got: Vec<&str> = rows.iter().map(|r| r.customer_key.as_str()).collect();
-        let mut got_sorted = got.clone();
-        got_sorted.sort_unstable();
-        let want_keys: Vec<&str> = want.keys().map(String::as_str).collect();
-        assert_eq!(got_sorted, want_keys, "{set}: candidates of {:?}", line.label_raw);
-        for r in &rows {
-            let w = &want[&r.customer_key];
+        let want_keys: Vec<&str> = want.0.iter().map(|(k, _)| k.as_str()).collect();
+        assert_eq!(got, want_keys, "{set}: candidate order of {:?}", line.label_raw);
+        for (r, (_, w)) in rows.iter().zip(&want.0) {
             for (i, name) in FEATURES.iter().enumerate() {
                 assert!((r.vec[i] - w[i]).abs() <= 1e-9, "{set} {:?} {} {name}: {} vs {}", line.label_raw, r.customer_key, r.vec[i], w[i]);
             }
