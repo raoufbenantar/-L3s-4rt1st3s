@@ -210,7 +210,7 @@ def main() -> None:
     time.sleep(1.5)
     for kind, text in [("sys", "vm-compta-01 · Ubuntu 24.04 · machine virtuelle SIMULÉE"), ("sys", "service odoo.service démarré · écoute 127.0.0.1:8069"),
                        ("sys", "partage /srv monté · Banque/ Compta/ ERP/ Caisse/ Logs/"), ("sys", "journal de caisse : journal.sqlite (240 opérations historiques)"),
-                       ("sys", "postgresql : arrêté (port 5432 fermé)")]:
+                       ("sys", "postgresql : écoute 127.0.0.1:5432 (base ERP)")]:
         emit(kind, text)
         time.sleep(0.4)
     threading.Thread(target=activity, args=(root, stop), daemon=True).start()

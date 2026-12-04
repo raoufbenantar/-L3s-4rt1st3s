@@ -38,8 +38,19 @@ LinkedIn (finance managers) · WhatsApp groups of accountants · ERP resellers /
 |---|---|---|---|---|
 | | | | | |
 
-## Promotional assets (to produce by Design)
+## Promotional assets (produced)
 
-1. LinkedIn carousel « Où est passé ce virement ? » (5 slides: label → who paid? → review queue → evidence → export).
-2. 15-second screen video: messy statement → review queue → export (record from `make demo`, show the SYNTHETIC badge).
-3. One-page offer PDF for WhatsApp (`offer-one-pager.md`).
+All are made from the same tokens as the app (`web/src/app.css`). Sources are re-renderable from code in `docs/brand/`.
+
+| Asset | File |
+|---|---|
+| Brand sheet v2 | `docs/brand/social/out/matchpay-brand-sheet-v2.png` |
+| LinkedIn carousel « Où est passé ce virement ? » (5 slides, PNG + PDF), built on a real demo proposal | `docs/brand/social/out/matchpay-carousel-*.png`, `…carousel-ou-est-passe-ce-virement.pdf` |
+| Square posts (hook FR + Darija; "what MatchPay never does") | `…post-hook.png`, `…post-trust.png` |
+| Story 1080×1920 and LinkedIn banner | `…story.png`, `…linkedin-banner.png` |
+| Operations film 60 s and teaser 15 s | `docs/brand/promo/matchpay-operations-60s.mp4`, `…teaser-15s.mp4` |
+| Real-app walkthrough (desktop + phone) | `docs/brand/promo/matchpay-app-walkthrough.mp4` |
+| Concept video: connection to a company machine (real simulation) | `docs/brand/promo/matchpay-vm-connection-simulation.mp4` |
+| One-page offer for WhatsApp | `offer-one-pager.md` |
+
+Channel plan with platforms, rollout actions, ready-to-post messages and funnel targets: [`channel-plan.md`](channel-plan.md).

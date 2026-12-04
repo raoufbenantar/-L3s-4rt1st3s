@@ -67,6 +67,7 @@ We stop or change a channel when it brings no sample shared after 3 weeks.
 | Film « les opérations en 60 secondes » | `docs/brand/promo/matchpay-operations-60s.mp4` |
 | Teaser 15 s | `docs/brand/promo/matchpay-teaser-15s.mp4` |
 | App walkthrough (real app, screen recording) | `docs/brand/promo/matchpay-app-walkthrough.mp4` |
+| Concept video: connection to a company machine (real simulation) | `docs/brand/promo/matchpay-vm-connection-simulation.mp4` |
 | Promo 45 s (team) | `docs/brand/promo/matchpay-promo.mp4` |
 | LinkedIn carousel (5 slides, PNG + PDF) | `docs/brand/social/out/matchpay-carousel-*.png`, `…carousel-ou-est-passe-ce-virement.pdf` |
 | Square posts | `…post-hook.png`, `…post-trust.png` |
