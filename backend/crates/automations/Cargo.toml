@@ -1,0 +1,19 @@
+[package]
+name = "matchpay-automations"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+matchpay-core.workspace = true
+matchpay-platform.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+thiserror.workspace = true
+chrono.workspace = true
+regex.workspace = true
+once_cell.workspace = true
+
+[dev-dependencies]
+matchpay-collect.workspace = true

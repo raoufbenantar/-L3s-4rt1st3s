@@ -1,0 +1,47 @@
+# MatchPay backend — one crate per product pillar.
+#   core        domain types, money (integer centimes), Arabic/Latin normalizer, config
+#   collect     pillar 1 "Moteur": bank profiles, CSV/Excel loaders, folder discovery
+#   platform    pillar 2 "Plateforme": SQLite star schema, audit log, money ledger (MPA-1)
+#   automations pillar 3 "Automatisations": modules, Bank Match, Bounced Cheque Guard, runner, exports
+#   server      HTTP API (axum) + serves the built Svelte app
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/collect", "crates/platform", "crates/automations", "crates/server"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.75"
+license = "UNLICENSED"
+
+# Versions pinned to build with the system toolchain (rustc 1.75).
+[workspace.dependencies]
+serde = { version = "=1.0.203", features = ["derive"] }
+serde_json = "=1.0.117"
+serde_yaml = "=0.9.34"
+thiserror = "=1.0.61"
+anyhow = "=1.0.86"
+chrono = { version = "=0.4.38", default-features = false, features = ["std", "clock"] }
+regex = "=1.10.5"
+once_cell = "=1.19.0"
+unicode-normalization = "=0.1.23"
+sha2 = "=0.10.8"
+hex = "=0.4.3"
+csv = "=1.3.0"
+encoding_rs = "=0.8.34"
+calamine = "=0.24.0"
+walkdir = "=2.5.0"
+rusqlite = { version = "=0.31.0", features = ["bundled"] }
+axum = { version = "=0.7.5", features = ["multipart"] }
+tokio = { version = "=1.38.0", features = ["rt-multi-thread", "macros", "net", "signal"] }
+tower-http = { version = "=0.5.2", features = ["fs", "trace"] }
+tracing = "=0.1.40"
+tracing-subscriber = { version = "=0.3.18", features = ["env-filter"] }
+matchpay-core = { path = "crates/core" }
+matchpay-collect = { path = "crates/collect" }
+matchpay-platform = { path = "crates/platform" }
+matchpay-automations = { path = "crates/automations" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 4

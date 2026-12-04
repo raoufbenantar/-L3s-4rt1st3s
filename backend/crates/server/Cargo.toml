@@ -1,0 +1,26 @@
+[package]
+name = "matchpay-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "matchpay"
+path = "src/main.rs"
+
+[dependencies]
+matchpay-core.workspace = true
+matchpay-collect.workspace = true
+matchpay-platform.workspace = true
+matchpay-automations.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+chrono.workspace = true
+sha2.workspace = true
+hex.workspace = true
+axum.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
