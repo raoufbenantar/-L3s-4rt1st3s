@@ -1,0 +1,9 @@
+.venv
+web/node_modules
+web/build
+web/.svelte-kit
+data/matchpay.db
+data/dev_A
+data/test_B
+**/__pycache__
+.git

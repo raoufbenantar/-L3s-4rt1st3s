@@ -1,0 +1,17 @@
+# Per-company configuration (plan §19.4). Versioned: every proposal records the hash of this file.
+company: "DEMO WHOLESALER (SYNTHETIC)"
+# Active business processes, run in this order (definitions in config/processes/*.yaml).
+processes: [bank_match, bounced_cheque_guard]
+matching:
+  candidates_per_line: 12
+  max_invoices_per_combination: 6
+  margin_top2: 0.10          # top-2 within this -> human review
+  min_probability: 0.20      # below -> "unmatched"
+  theta: null                # null = use the threshold chosen on set A and stored with the model
+  near_twin_review: false     # D-13: tested on fresh set C, not adopted (eval/near_twin_C.md); a customer may switch it on
+pilot:
+  everything_is_a_proposal: true   # in pilot a human approves every line; "confident" is a sort order, not auto-apply
+  auto_apply: false                # future option only after >=300 reviewed real cases (plan §0bis)
+export:
+  journal: "BANQUE"
+  formats: [odoo_payments_csv, matched_statement_csv]

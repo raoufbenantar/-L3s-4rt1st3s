@@ -1,0 +1,14 @@
+# Runtime (all local, open source; no external AI service)
+scikit-learn==1.9.1
+numpy==2.5.5
+scipy==1.18.1
+joblib==1.6.0
+rapidfuzz==3.14.7
+fastapi==0.165.1
+uvicorn==0.55.0
+python-multipart==0.0.34
+pyyaml==6.0.4
+openpyxl==3.1.5
+# Tests
+pytest==9.2.0
+httpx==0.29.0

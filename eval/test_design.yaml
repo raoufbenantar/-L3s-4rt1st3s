@@ -1,0 +1,74 @@
+# MatchPay test design — FROZEN before any model work (decision F2, plan §0bis).
+# Changing anything in this file after results exist invalidates results.md:
+# bump `version`, regenerate both sets, re-run the evaluation, and log it in docs/decision-log.md.
+version: 2
+frozen_at: "2026-12-04T05:20+01:00"   # v2: payments only settle invoices issued on or before the payment date (D-12)
+
+seeds:
+  dev_A: 20261204        # train + threshold selection (cross-validated)
+  test_B: 777013         # held-out, used ONCE for results.md
+  demo: 4242             # demo dataset 1 (bank profile: generic_csv)
+  demo2: 9090            # demo dataset 2 (bank profile: semicolon_fr) — proves "not hard-coded"
+  test_C: 515151         # ADDED 04 Dec 05:45, after B was read: fresh held-out set used ONLY to decide D-13 (near-twin rule). Same families as B.
+
+# Customers are disjoint between A and B (split by customer, not by line, to avoid leakage).
+sizes:
+  customers: 80
+  open_invoices: 650   # was 300 in the plan; 400 payment lines closing 1-4 invoices each need more (decision log D-03, before any model work)
+  statement_lines: 400
+
+# Pre-fixed composition of customer-payment lines (plan §11). Shares of statement lines.
+composition:
+  ref_in_label: 0.30        # invoice number present  -> rule should win
+  latin_variant: 0.25       # no reference, Latin name variant -> model is tested here
+  arabic_script: 0.15       # name written in Arabic script
+  grouped: 0.15             # one transfer pays 2-4 invoices of one customer
+  partial: 0.10             # pays less than one invoice
+  ambiguous: 0.05           # label fits two customers; correct behaviour = abstain
+
+# Hard negatives that make "amount alone" fail (review-tech: amount may find the customer in synthetic data):
+hard_negatives:
+  same_amount_across_customers: 0.35   # share of invoices whose amount is copied to another customer's invoice
+  round_amounts: true                  # amounts rounded to 500 DA, like real wholesale invoices
+  near_duplicate_customer_pairs: 6     # e.g. BENALI MOHAMED vs BENALI MOHAND
+
+# How the bank renders a customer name in a label. Each label uses one family.
+# Families marked `B_only` NEVER appear in set A, so the model and thresholds have not seen them.
+variant_families:
+  F01_canonical:        {sets: [A, B], desc: "canonical name, upper case"}
+  F02_legal_form_moved: {sets: [A, B], desc: "SARL/EURL/ETS dropped or moved to the end"}
+  F03_given_spelling:   {sets: [A, B], desc: "given-name spelling variant (Mohamed/Mohammed, Youcef/Youssef)"}
+  F04_abbreviation:     {sets: [A, B], desc: "given name abbreviated (MED, MOHD, A.KADER)"}
+  F05_reorder:          {sets: [A, B], desc: "tokens reordered (given name first)"}
+  F06_truncation:       {sets: [A, B], desc: "label cut at the bank's field length"}
+  F07_arabic:           {sets: [A, B], desc: "name in Arabic script"}
+  F08_ben_particle:     {sets: [A, B], desc: "BEN ALI / BENALI / B.ALI"}
+  F09_typo:             {sets: [A, B], desc: "one character substituted or dropped"}
+  H01_article:          {sets: [B], B_only: true, desc: "Arabic article added/removed (EL HADJ / HADJ, EL ALAMI / ALAMI)"}
+  H02_arabic_orthography: {sets: [B], B_only: true, desc: "Arabic hamza/ta-marbuta/alef variants and diacritics"}
+  H03_combined:         {sets: [B], B_only: true, desc: "abbreviation + reorder + truncation together"}
+  H04_phonetic:         {sets: [B], B_only: true, desc: "French/English phonetic swaps (DJ/J, CH/SH, OU/U, KH/K)"}
+  H05_trade_name:       {sets: [B], B_only: true, desc: "shop trade name instead of legal name (alias present in customer master)"}
+
+baselines:   # all receive the SAME normalizer and transliteration table as the model (decision in §0bis)
+  B1_exact_name:   "normalized customer name contained in normalized label"
+  B2_fuzzy_name:   "best token_set_ratio >= tau, tau chosen on set A for >=99% precision"
+  B3_fuzzy_amount: "fuzzy candidates >= tau2 filtered by amount fit (single invoice or combination), tau2 chosen on set A"
+
+model:
+  type: logistic_regression
+  calibration: platt (sigmoid), 5-fold on set A
+  thresholds: chosen on set A cross-validated predictions only; never on set B
+  routing: "high-confidence band if p1 >= theta and p1 - p2 >= 0.10; else review; abstain if no candidate"
+
+reporting:
+  - precision, coverage, abstention on set B, overall and per line kind and per variant family
+  - "'0 errors in N' reported with the rule-of-three 95% upper bound (3/N), labelled SYNTHETIC"
+  - where a baseline ties or beats the model, results.md says so
+
+known_limitation: >
+  The plan asks for different authors for the name-variant generator and the normalizer.
+  In this build both were written by the same AI assistant. Mitigation: the normalizer was written
+  from general Arabic/French naming rules before the generator, and five families exist only in set B.
+  Results on B-only families are the most honest signal; a team member should re-author the generator
+  (or hand-write 30 variants) to remove this circularity before the pitch.

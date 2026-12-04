@@ -1,0 +1,13 @@
+# Bank profile: generic UTF-8 CSV export (signed amount column).
+name: generic_csv
+bank: GENERIC
+encoding: utf-8
+delimiter: ","
+date_format: "%Y-%m-%d"
+decimal: "."
+thousands: ""
+columns:
+  date: date
+  label: label
+  amount: amount          # signed: credit > 0
+  reference: reference

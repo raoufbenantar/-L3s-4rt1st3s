@@ -1,0 +1,255 @@
+/* MatchPay visual identity v2 — built on the team kit v1 (docs/business/visual-identity-v2.md).
+   Midnight · Violet · Amber · Mist. Amber is ONLY the matched moment (fills + amber-ink text).
+   Violet = action / "needs you". Every status = colour + icon + word. Fonts bundled: no external calls. */
+:root {
+	--font-display: 'Space Grotesk Variable', 'Readex Pro Variable', system-ui, sans-serif;
+	--font-sans: 'Inter Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+	--midnight: #0f1026;
+	--ink: #0f1026;
+	--bg: #f4f4f6;
+	--surface: #ffffff;
+	--surface-2: #ececf1;
+	--border: #e4e4ec;
+	--border-strong: #cfcfdc;
+	--text: #0f1026;
+	--text-2: #3f3f55;
+	--text-3: #5b5b70;
+
+	--action: #7c3aed;
+	--action-hover: #6d28d9;
+	--on-action: #ffffff;
+
+	/* matched moment (kit amber) */
+	--match: #92400e;
+	--match-soft: #fef3c7;
+	--match-fill: #f59e0b;
+
+	/* legacy names, remapped: "green" = violet accent, "amber" = needs-you (violet) */
+	--green: #6d28d9;
+	--green-2: #7c3aed;
+	--green-soft: #ede9fe;
+	--amber: #6d28d9;
+	--amber-soft: #ede9fe;
+	--red: #b91c1c;
+	--red-soft: #fee2e2;
+	--blue: #0f1026;
+	--blue-soft: #e5e4ec;
+	--grey: #55556a;
+	--grey-soft: #ececf1;
+
+	--header-bg: #0f1026;
+	--header-text: #f4f4f6;
+	--header-muted: #a9a9c2;
+	--header-accent: #a78bfa;
+
+	--radius: 14px;
+	--radius-sm: 9px;
+	--shadow: 0 1px 0 rgb(15 16 38 / 4%), 0 8px 28px -14px rgb(15 16 38 / 22%);
+	--focus: 0 0 0 3px rgb(124 58 237 / 35%);
+	color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--ink: #f4f4f6;
+		--bg: #0f1026;
+		--surface: #16173a;
+		--surface-2: #1d1e47;
+		--border: #2a2b55;
+		--border-strong: #3a3b6e;
+		--text: #f4f4f6;
+		--text-2: #cfcfe0;
+		--text-3: #b4b4c8;
+		--action: #a78bfa;
+		--action-hover: #c4b5fd;
+		--on-action: #0f1026;
+		--match: #fbbf24;
+		--match-soft: #3a2a0a;
+		--match-fill: #f59e0b;
+		--green: #a78bfa;
+		--green-2: #c4b5fd;
+		--green-soft: #2a2160;
+		--amber: #c4b5fd;
+		--amber-soft: #2a2160;
+		--red: #fca5a5;
+		--red-soft: #3d1b2a;
+		--blue: #f4f4f6;
+		--blue-soft: #2a2b55;
+		--grey: #cfcfe0;
+		--grey-soft: #23244d;
+		--header-bg: #0a0b1c;
+		--shadow: 0 1px 0 rgb(0 0 0 / 30%), 0 10px 30px -14px rgb(0 0 0 / 70%);
+		color-scheme: dark;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+html {
+	-webkit-text-size-adjust: 100%;
+}
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font-sans);
+	font-size: 15px;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3 {
+	font-family: var(--font-display);
+	line-height: 1.15;
+	margin: 0;
+	color: var(--ink);
+	letter-spacing: -0.02em;
+}
+h1 {
+	font-size: 2rem;
+	font-weight: 700;
+}
+h2 {
+	font-size: 1.15rem;
+	font-weight: 600;
+}
+h3 {
+	font-size: 0.95rem;
+	font-weight: 600;
+}
+p {
+	margin: 0;
+}
+a {
+	color: var(--action);
+	text-underline-offset: 2px;
+}
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+:focus-visible {
+	outline: none;
+	box-shadow: var(--focus);
+	border-radius: var(--radius-sm);
+}
+.num {
+	font-variant-numeric: tabular-nums;
+}
+.mono {
+	font-family: var(--font-mono);
+	font-size: 0.86em;
+}
+.display {
+	font-family: var(--font-display);
+}
+.muted {
+	color: var(--text-3);
+}
+.label-text {
+	unicode-bidi: plaintext;
+	font-family: var(--font-sans);
+}
+.eyebrow-text {
+	font-family: var(--font-display);
+	font-size: 0.78rem;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--action);
+}
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45rem;
+	min-height: 38px;
+	padding: 0 1rem;
+	border-radius: var(--radius-sm);
+	border: 1px solid var(--border-strong);
+	background: var(--surface);
+	color: var(--text);
+	font-weight: 500;
+	cursor: pointer;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background 0.15s, border-color 0.15s, transform 0.05s;
+}
+.btn:hover {
+	background: var(--surface-2);
+}
+.btn:active {
+	transform: translateY(1px);
+}
+.btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.btn.primary {
+	background: var(--action);
+	border-color: var(--action);
+	color: var(--on-action);
+}
+.btn.primary:hover {
+	background: var(--action-hover);
+	border-color: var(--action-hover);
+}
+.btn.danger {
+	color: var(--red);
+	border-color: color-mix(in srgb, var(--red) 40%, var(--border));
+}
+.btn.ghost {
+	border-color: transparent;
+	background: transparent;
+}
+.btn.sm {
+	min-height: 30px;
+	padding: 0 0.65rem;
+	font-size: 0.85rem;
+}
+
+.card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}
+
+kbd {
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	border: 1px solid var(--border-strong);
+	border-bottom-width: 2px;
+	border-radius: 4px;
+	padding: 0 0.3rem;
+	color: var(--text-2);
+	background: var(--surface);
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		transition: none !important;
+		animation: none !important;
+	}
+}

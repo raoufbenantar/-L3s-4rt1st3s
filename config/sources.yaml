@@ -1,0 +1,8 @@
+# Collection engine allowlist (pillar "Collect"). The engine scans ONLY these folders, reads only file
+# headers to classify, and ingests nothing until the admin approves. Override with MATCHPAY_SCAN_ROOTS.
+enabled: true          # kill switch: false = no scan, no read, no import from folders
+roots:
+  - data/inbox          # demo inbox (SYNTHETIC): a messy accounting folder
+max_depth: 4
+max_files: 500
+max_bytes: 50000000

@@ -1,0 +1,13 @@
+# L2 business process: Bank Match — which customer and which invoice(s) each bank credit closes.
+# Each step is an L1 module with the same contract (module(lines, results) -> summary). Order matters.
+name: bank_match
+title: "Bank Match — chaque virement, son client"
+layer: serve
+steps:
+  - classify_line        # rules: customer payment / fee / cheque rejection / other debit
+  - match_rules          # invoice number in the label -> exact match (runs first)
+  - score_model          # which customer? local calibrated model, abstains when unsure
+  - match_combo          # which invoices? exact or unique combination inside that customer only
+  - route_non_customer   # fees and other debits leave the queue
+human_step: approve      # every proposal waits for the accountant (pilot)
+outputs: [odoo_payments.csv, matched_statement.csv]

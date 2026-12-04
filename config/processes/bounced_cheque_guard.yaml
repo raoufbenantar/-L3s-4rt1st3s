@@ -1,0 +1,9 @@
+# L2 business process: Bounced Cheque Guard — same modules, another decision.
+name: bounced_cheque_guard
+title: "Chèques rejetés — annuler et bloquer"
+layer: serve
+after: bank_match        # needs the deposits Bank Match has already matched
+steps:
+  - detect_cheque_events # REJET CHQ line -> linked deposit -> reversal + credit-hold proposal
+human_step: approve
+outputs: [cheque_reversals.csv]
