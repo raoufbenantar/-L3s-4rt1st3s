@@ -116,7 +116,7 @@
 		</a>
 		<a class="pillar card p3" href={resolve('/review')}>
 			<svg class="pi" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="12.5" fill="none" stroke="#F59E0B" stroke-width="5" /><path d="M11 17.5L15.5 22L24 12.5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" /></svg>
-			<span class="pt"><small>Traitements métier modulaires</small><strong>Des décisions</strong></span>
+			<span class="pt"><small>Automatisations</small><strong>Des décisions</strong></span>
 			<span class="pd">
 				<b>Bank Match</b>{#if s}{' '}· {s.by_band.confident ?? 0} confiants, {(s.by_band.review ?? 0) + (s.by_band.unmatched ?? 0)} à vérifier{/if}{' '}· <b>Chèques rejetés</b>{#if s}{' '}· {s.events}{/if}
 			</span>
@@ -289,10 +289,10 @@
 		text-decoration: none;
 		color: var(--text);
 		border-top: 4px solid var(--border-strong);
-		transition: transform 0.15s, box-shadow 0.15s;
+		transition: border-color 0.15s;
 	}
 	.pillar:hover {
-		transform: translateY(-2px);
+		border-color: var(--border-strong);
 	}
 	.p1 {
 		border-top-color: #8b5cf6;
@@ -315,10 +315,8 @@
 	}
 	.pt small {
 		font-family: var(--font-display);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		font-weight: 600;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
 		color: var(--action);
 	}
 	.p3 .pt small {
@@ -374,7 +372,7 @@
 		color: var(--text-2);
 	}
 	.mms {
-		font-size: 0.74rem;
+		font-size: 0.75rem;
 	}
 	.steps {
 		list-style: none;
@@ -506,7 +504,6 @@
 		width: var(--w);
 		background: var(--green);
 		border-radius: inherit;
-		transition: width 0.4s ease;
 	}
 	.methods {
 		list-style: none;
@@ -540,7 +537,7 @@
 	}
 	.inv {
 		font-size: 0.8rem;
-		border-radius: 999px;
+		border-radius: 8px;
 		padding: 0.1rem 0.6rem;
 	}
 	.inv.ok {

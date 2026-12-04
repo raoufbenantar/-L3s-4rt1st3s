@@ -158,9 +158,7 @@
 		vertical-align: top;
 	}
 	thead th {
-		font-size: 0.74rem;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
+		font-size: 0.75rem;
 		color: var(--text-3);
 		font-weight: 500;
 	}

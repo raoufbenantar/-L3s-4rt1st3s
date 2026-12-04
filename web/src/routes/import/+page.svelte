@@ -395,9 +395,7 @@
 		vertical-align: middle;
 	}
 	.engine thead th {
-		font-size: 0.74rem;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
+		font-size: 0.75rem;
 		color: var(--text-3);
 		font-weight: 500;
 	}
@@ -421,7 +419,7 @@
 	}
 	.kind {
 		font-size: 0.76rem;
-		border-radius: 999px;
+		border-radius: 8px;
 		padding: 0.05rem 0.5rem;
 		background: var(--grey-soft);
 		color: var(--grey);

@@ -42,7 +42,7 @@
 <svelte:head><title>Exporter · MatchPay</title></svelte:head>
 
 <header class="head">
-	<p class="eyebrow-text">Traitements métier · Bank Match</p>
+	<p class="eyebrow-text">Automatisations · Bank Match</p>
 	<h1>Exporter</h1>
 	<p class="muted">MatchPay n’écrit jamais dans votre ERP : vous importez le fichier vous-même. Chaque export est journalisé.</p>
 </header>

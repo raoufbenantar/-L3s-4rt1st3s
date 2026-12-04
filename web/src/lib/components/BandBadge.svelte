@@ -50,7 +50,7 @@
 		align-items: center;
 		gap: 0.32rem;
 		padding: 0.1rem 0.55rem 0.1rem 0.42rem;
-		border-radius: 999px;
+		border-radius: 8px;
 		font-size: 0.78rem;
 		font-weight: 500;
 		white-space: nowrap;

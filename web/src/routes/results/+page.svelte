@@ -26,7 +26,7 @@
 <svelte:head><title>IA vs règles · MatchPay</title></svelte:head>
 
 <header class="head">
-	<p class="eyebrow-text">Traitements métier · Bank Match</p>
+	<p class="eyebrow-text">Automatisations · Bank Match</p>
 	<h1>Le modèle face aux règles simples</h1>
 	<p class="muted">
 		Quatre méthodes pour « quel client a payé ? », avec le même normaliseur, la même table de translittération, la même règle de n° de facture et la
@@ -131,7 +131,7 @@
 	.seg {
 		display: inline-flex;
 		border: 1px solid var(--border-strong);
-		border-radius: 999px;
+		border-radius: 8px;
 		padding: 2px;
 		margin-bottom: 0.75rem;
 		background: var(--surface);
@@ -140,7 +140,7 @@
 		border: 0;
 		background: none;
 		padding: 0.35rem 0.85rem;
-		border-radius: 999px;
+		border-radius: 8px;
 		cursor: pointer;
 		font-size: 0.88rem;
 	}
@@ -166,8 +166,6 @@
 	}
 	thead th {
 		font-size: 0.75rem;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
 		color: var(--text-3);
 		font-weight: 500;
 	}

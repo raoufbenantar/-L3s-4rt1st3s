@@ -46,6 +46,10 @@
 
 	--radius: 14px;
 	--radius-sm: 9px;
+	/* motion tokens (ui-ux-pro-max: no single duration for everything) */
+	--dur-fast: 120ms;
+	--dur-base: 200ms;
+	--ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 	--shadow: 0 1px 0 rgb(15 16 38 / 4%), 0 8px 28px -14px rgb(15 16 38 / 22%);
 	--focus: 0 0 0 3px rgb(124 58 237 / 35%);
 	color-scheme: light;
@@ -91,6 +95,7 @@
 	box-sizing: border-box;
 }
 html {
+	scroll-padding-top: 112px; /* sticky header never hides the focused element */
 	-webkit-text-size-adjust: 100%;
 }
 body {
@@ -98,7 +103,7 @@ body {
 	background: var(--bg);
 	color: var(--text);
 	font-family: var(--font-sans);
-	font-size: 15px;
+	font-size: 16px;
 	line-height: 1.5;
 	-webkit-font-smoothing: antialiased;
 }
@@ -147,7 +152,7 @@ textarea {
 }
 .mono {
 	font-family: var(--font-mono);
-	font-size: 0.86em;
+	font-size: max(12px, 0.86em);
 }
 .display {
 	font-family: var(--font-display);
@@ -163,8 +168,6 @@ textarea {
 	font-family: var(--font-display);
 	font-size: 0.78rem;
 	font-weight: 600;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
 	color: var(--action);
 }
 
@@ -183,7 +186,7 @@ textarea {
 	cursor: pointer;
 	text-decoration: none;
 	white-space: nowrap;
-	transition: background 0.15s, border-color 0.15s, transform 0.05s;
+	transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform 80ms var(--ease-out);
 }
 .btn:hover {
 	background: var(--surface-2);
@@ -251,5 +254,45 @@ kbd {
 	* {
 		transition: none !important;
 		animation: none !important;
+	}
+}
+
+/* ui-ux-pro-max pass: targets, focus, measure, pointer */
+.btn {
+	min-height: 40px;
+}
+.btn.sm {
+	min-height: 32px;
+}
+tr[tabindex]:focus-visible {
+	outline: 2px solid var(--action);
+	outline-offset: -2px;
+	box-shadow: none;
+}
+main header p,
+main .head p {
+	max-width: 72ch;
+}
+[role='tab'],
+select,
+summary,
+label:has(input[type='checkbox']) {
+	cursor: pointer;
+}
+input,
+select,
+textarea {
+	font-size: 16px; /* no zoom-on-focus on phones, readable everywhere */
+}
+@media (max-width: 900px) {
+	.btn,
+	.btn.sm,
+	[role='tab'],
+	[role='radio'] {
+		min-height: 44px;
+	}
+	input,
+	select {
+		min-height: 44px;
 	}
 }

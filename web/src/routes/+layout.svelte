@@ -31,7 +31,7 @@
 		{ id: 'home', pillar: '', items: [home] },
 		{ id: 'p1', pillar: 'Moteur de collecte', items: [collect] },
 		{ id: 'p2', pillar: 'Plateforme BI', items: [organize] },
-		{ id: 'p3', pillar: 'Traitements métier · Bank Match', items: [review, exportNav, proof] }
+		{ id: 'p3', pillar: 'Automatisations · Bank Match', items: [review, exportNav, proof] }
 	];
 	const mobileNav = [home, collect, organize, review, exportNav];
 	const toReview = $derived((data.summary?.by_band?.review ?? 0) + (data.summary?.by_band?.unmatched ?? 0) + (data.summary?.events_pending ?? 0));
@@ -146,6 +146,9 @@
 		text-decoration: none;
 		color: var(--header-text);
 	}
+	.brand {
+		min-height: 44px;
+	}
 	.brand img {
 		display: block;
 		height: 34px;
@@ -170,16 +173,14 @@
 	}
 	.pillar {
 		font-family: var(--font-display);
-		font-size: 0.64rem;
+		font-size: 0.75rem;
 		font-weight: 600;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
 		color: var(--header-accent);
 		padding-left: 0.7rem;
 		white-space: nowrap;
 	}
 	.group.p3 .pillar {
-		color: #fbbf24;
+		color: var(--match-fill);
 	}
 	.links {
 		display: flex;
@@ -191,7 +192,7 @@
 		align-items: center;
 		gap: 0.4rem;
 		padding: 0.45rem 0.7rem;
-		border-radius: 999px;
+		border-radius: 8px;
 		color: var(--header-muted);
 		text-decoration: none;
 		font-weight: 500;
@@ -207,10 +208,10 @@
 		background: var(--header-text);
 	}
 	.count {
-		background: #7c3aed;
-		color: #ffffff;
-		border-radius: 999px;
-		font-size: 0.72rem;
+		background: var(--action);
+		color: var(--on-action);
+		border-radius: 8px;
+		font-size: 0.75rem;
 		padding: 0 0.42rem;
 		line-height: 1.35;
 	}
@@ -228,18 +229,18 @@
 		color: var(--header-accent);
 		border: 1px solid color-mix(in srgb, var(--header-accent) 45%, transparent);
 		padding: 0.1rem 0.55rem;
-		border-radius: 999px;
+		border-radius: 8px;
 	}
 	.role select {
 		border: 1px solid color-mix(in srgb, var(--header-text) 30%, transparent);
 		background: transparent;
 		color: var(--header-text);
-		border-radius: 999px;
+		border-radius: 8px;
 		padding: 0.3rem 0.6rem;
 		font-size: 0.85rem;
 	}
 	.role option {
-		color: #0f1026;
+		color: var(--midnight);
 	}
 	.source {
 		color: var(--header-muted);
@@ -257,10 +258,10 @@
 		color: var(--header-text);
 	}
 	.synth {
-		font-size: 0.72rem;
-		color: #ffffff;
-		background: #7c3aed;
-		border-radius: 999px;
+		font-size: 0.75rem;
+		color: var(--on-action);
+		background: var(--action);
+		border-radius: 8px;
 		padding: 0 0.5rem;
 	}
 	main {
@@ -342,7 +343,7 @@
 			align-items: center;
 			gap: 0.1rem;
 			padding: 0.45rem 0 0.4rem;
-			font-size: 0.68rem;
+			font-size: 0.75rem;
 			color: var(--text-3);
 			text-decoration: none;
 		}
@@ -355,8 +356,8 @@
 			left: calc(50% + 6px);
 			background: var(--amber);
 			color: var(--surface);
-			font-size: 0.62rem;
-			border-radius: 999px;
+			font-size: 0.75rem;
+			border-radius: 8px;
 			padding: 0 0.32rem;
 		}
 		.toasts {

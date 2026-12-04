@@ -129,7 +129,7 @@
 {:else}
 	<header class="head">
 		<div>
-			<p class="eyebrow-text">Traitements métier · Bank Match</p>
+			<p class="eyebrow-text">Automatisations · Bank Match</p>
 			<h1>File de vérification</h1>
 			<p class="muted">Triée par montant en jeu × incertitude. <kbd>J</kbd>/<kbd>K</kbd> naviguer · <kbd>A</kbd> valider · <kbd>R</kbd> écarter · <kbd>/</kbd> chercher</p>
 		</div>
@@ -146,7 +146,7 @@
 				</button>
 			{/each}
 		</div>
-		<input id="q" type="search" bind:value={q} placeholder="Libellé, client, n° de facture" aria-label="Rechercher" dir="auto" />
+		<label class="qwrap"><span class="qlabel">Rechercher</span><input id="q" type="search" bind:value={q} placeholder="Libellé, client, n° de facture" dir="auto" /></label>
 	</div>
 
 	<div class={['layout', { split: !!detail }]}>
@@ -250,7 +250,7 @@
 		border: 1px solid transparent;
 		background: none;
 		padding: 0.4rem 0.7rem;
-		border-radius: 999px;
+		border-radius: 8px;
 		cursor: pointer;
 		color: var(--text-2);
 		font-weight: 500;
@@ -267,6 +267,15 @@
 	.c {
 		opacity: 0.7;
 		margin-left: 0.15rem;
+	}
+	.qwrap {
+		display: grid;
+		gap: 0.2rem;
+	}
+	.qlabel {
+		font-size: 0.75rem;
+		font-weight: 500;
+		color: var(--text-2);
 	}
 	#q {
 		min-width: 260px;
@@ -305,8 +314,6 @@
 		font-weight: 500;
 		color: var(--text-3);
 		font-size: 0.76rem;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
 		padding: 0.6rem 0.7rem;
 		border-bottom: 1px solid var(--border);
 		z-index: 1;
@@ -348,7 +355,7 @@
 	}
 	.fl {
 		display: block;
-		font-size: 0.74rem;
+		font-size: 0.75rem;
 		color: var(--amber);
 	}
 	.cust {
@@ -390,6 +397,9 @@
 	@media (max-width: 900px) {
 		.head p {
 			display: none;
+		}
+		.qwrap {
+			width: 100%;
 		}
 		#q {
 			min-width: 0;

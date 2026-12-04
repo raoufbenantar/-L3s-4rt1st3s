@@ -195,7 +195,7 @@
 				<p class={['sum', 'num', { ok: diff === 0, warn: diff !== 0 }]}>
 					Affecté {money(total)} · {diff === 0 ? 'égal au paiement' : diff > 0 ? `reste ${money(diff)} non affecté` : `dépasse de ${money(-diff)}`}
 				</p>
-				<input bind:value={note} placeholder="Note (facultatif) : ex. remise accordée" aria-label="Note" />
+				<label class="nlabel"><span>Note (facultatif)</span><input bind:value={note} placeholder="ex. remise accordée" /></label>
 				<div class="actions">
 					<button class="btn primary" onclick={save} disabled={busy || diff < 0}>Enregistrer la correction</button>
 					<button class="btn" onclick={() => (editing = false)}>Annuler</button>
@@ -266,8 +266,6 @@
 	}
 	h3 {
 		font-size: 0.78rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
 		color: var(--text-3);
 	}
 	.legend {
@@ -288,7 +286,7 @@
 	.method {
 		font-size: 0.75rem;
 		background: var(--surface-2);
-		border-radius: 999px;
+		border-radius: 8px;
 		padding: 0.1rem 0.55rem;
 		white-space: nowrap;
 	}
@@ -365,7 +363,7 @@
 		gap: 0.3rem;
 	}
 	.feats li {
-		font-size: 0.74rem;
+		font-size: 0.75rem;
 		border-radius: 4px;
 		padding: 0.05rem 0.4rem;
 		display: inline-flex;
@@ -408,8 +406,15 @@
 		display: flex;
 		gap: 0.4rem;
 	}
+	.nlabel {
+		display: grid;
+		gap: 0.25rem;
+		font-size: 0.8rem;
+		font-weight: 500;
+		color: var(--text-2);
+	}
 	.search input,
-	.edit > input {
+	.nlabel input {
 		flex: 1;
 		padding: 0.4rem 0.6rem;
 		border-radius: var(--radius-sm);
