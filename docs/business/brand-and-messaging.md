@@ -6,7 +6,7 @@ The identity is the team kit (`matchpay-visual-identity-v1.zip`: Midnight · Vio
 
 Applied in the app (`web/src/app.css`, `BandBadge.svelte`, header lockup, favicon) and in the deck. Kit logos used by the app: `web/src/lib/assets/brand/`. Fixed icon: `docs/brand/v2/matchpay-icon-violet-v2.svg`.
 
-Figma (P3/P4): https://www.figma.com/design/rPIqCMfAOmWpMr4Eln8R6H — user flow plus desktop and mobile screens, imported from the running app so the Figma and the app match.
+Figma (P3/P4): https://www.figma.com/design/rPIqCMfAOmWpMr4Eln8R6H. It holds two user flows (accountant, admin), 9 desktop and 6 mobile screens captured from the running app, two linked prototype flows, and the « Identité v2 » page (variables, text styles, logo components, status component set, social assets). Map: [`docs/ux/README.md`](../ux/README.md).
 
 ## Positioning
 
