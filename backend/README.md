@@ -1,7 +1,5 @@
 # MatchPay Rust backend
 
-For review and scoring, see [`EVALUATION_CRITERIA.md`](EVALUATION_CRITERIA.md).
-
 Complete local backend for the existing Svelte application. It implements the same product workflow as the Python reference: collect → organize → match → human review → export. Runtime matching uses the local `models/bank_match.json`; no external API or LLM is called. The enterprise platform (gate, connectors, catalog, process agent) can call two optional self-hosted LAN models configured in `config/platform.yaml`; both are off by default and every call has a deterministic fallback.
 
 ## Run

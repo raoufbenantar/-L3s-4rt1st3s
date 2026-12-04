@@ -184,7 +184,7 @@ class Web(BaseHTTPRequestHandler):
             html = (HERE / "stage.html").read_text(encoding="utf-8").replace("{{MATCHPAY}}", self.matchpay)
             return self._send(html.encode(), "text/html; charset=utf-8")
         if self.path.startswith("/fonts/"):
-            f = HERE.parent / "operations" / "fonts" / Path(self.path).name
+            f = HERE / "fonts" / Path(self.path).name
             if f.is_file():
                 return self._send(f.read_bytes(), "font/woff2")
         self.send_error(404)

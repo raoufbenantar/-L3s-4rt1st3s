@@ -40,7 +40,7 @@ LinkedIn (finance managers) · WhatsApp groups of accountants · ERP resellers /
 
 ## Promotional assets (produced)
 
-All are made from the same tokens as the app (`web/src/app.css`). Sources are re-renderable from code in `docs/brand/`.
+All are made from the same tokens as the app (`web/src/app.css`).
 
 | Asset | File |
 |---|---|
