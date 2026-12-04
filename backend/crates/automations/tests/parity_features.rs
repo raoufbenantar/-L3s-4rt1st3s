@@ -1,0 +1,110 @@
+//! Parity gates against the Python oracle: `features_first_60` on all five datasets (1e-9) and
+//! model probabilities / explanations on Python-printed feature vectors (1e-12).
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use matchpay_automations::bank_match::features::{line_feature_rows, FEATURES};
+use matchpay_automations::bank_match::index::CustomerIndex;
+use matchpay_automations::bank_match::model::MatchModel;
+use matchpay_collect::load_dataset;
+use serde::Deserialize;
+
+fn repo_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
+}
+
+#[derive(Deserialize)]
+struct Reference {
+    features_first_60: BTreeMap<String, BTreeMap<String, Vec<f64>>>,
+}
+
+/// `rules.classify_line` restricted to what the fixture needs: a credit is a customer payment
+/// (debits, the only other branch, never reach feature extraction). The full port is Task 5.
+fn is_customer_payment(amount: i64) -> bool {
+    amount > 0
+}
+
+fn check(set: &str) {
+    let root = repo_root();
+    let fixture = root.join(format!("backend/tests/fixtures/reference_{set}.json"));
+    let reference: Reference = serde_json::from_slice(&std::fs::read(fixture).expect("fixture")).expect("json");
+    let ds = load_dataset(&root, set).expect("dataset");
+    let index = CustomerIndex::new(&ds.customers, &ds.invoices);
+    let mut seen = 0;
+    for line in ds.lines.iter().take(60).filter(|l| is_customer_payment(l.amount)) {
+        let want = &reference.features_first_60[&line.line_id];
+        let rows = line_feature_rows(line, &index, 12);
+        let got: Vec<&str> = rows.iter().map(|r| r.customer_key.as_str()).collect();
+        let mut got_sorted = got.clone();
+        got_sorted.sort_unstable();
+        let want_keys: Vec<&str> = want.keys().map(String::as_str).collect();
+        assert_eq!(got_sorted, want_keys, "{set}: candidates of {:?}", line.label_raw);
+        for r in &rows {
+            let w = &want[&r.customer_key];
+            for (i, name) in FEATURES.iter().enumerate() {
+                assert!((r.vec[i] - w[i]).abs() <= 1e-9, "{set} {:?} {} {name}: {} vs {}", line.label_raw, r.customer_key, r.vec[i], w[i]);
+            }
+            seen += 1;
+        }
+    }
+    assert!(seen > 0, "{set}: no rows compared");
+    assert_eq!(reference.features_first_60.len(), ds.lines.iter().take(60).filter(|l| is_customer_payment(l.amount)).count());
+}
+
+#[test]
+fn features_demo() {
+    check("demo");
+}
+#[test]
+fn features_demo2() {
+    check("demo2");
+}
+#[test]
+fn features_dev_a() {
+    check("dev_A");
+}
+#[test]
+fn features_test_b() {
+    check("test_B");
+}
+#[test]
+fn features_test_c() {
+    check("test_C");
+}
+
+#[derive(Deserialize)]
+struct Sample {
+    x: Vec<f64>,
+    proba: f64,
+    explain: Vec<SampleEvidence>,
+}
+
+#[derive(Deserialize)]
+struct SampleEvidence {
+    feature: String,
+    label: String,
+    value: f64,
+    effect: f64,
+}
+
+#[test]
+fn model_matches_python() {
+    let root = repo_root();
+    let model = MatchModel::load(&root.join("models/bank_match.json")).expect("model");
+    assert_eq!((model.theta, model.margin), (0.5, 0.1));
+    let samples: Vec<Sample> = serde_json::from_slice(&std::fs::read(root.join("backend/tests/fixtures/model_vectors.json")).expect("vectors")).expect("json");
+    assert!(samples.len() >= 20);
+    for s in &samples {
+        let mut x = [0.0; 18];
+        x.copy_from_slice(&s.x);
+        let p = model.proba(&x);
+        assert!((p - s.proba).abs() <= 1e-12, "proba {p} vs {}", s.proba);
+        let ev = model.explain(&x, 4);
+        assert_eq!(ev.len(), s.explain.len());
+        for (a, b) in ev.iter().zip(&s.explain) {
+            assert_eq!((a.feature, &a.label), (b.feature.as_str(), &b.label));
+            assert_eq!((a.value, a.effect), (b.value, b.effect));
+        }
+    }
+}
