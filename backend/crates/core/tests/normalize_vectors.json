@@ -1,0 +1,786 @@
+[
+ {
+  "label": "VIR RECU DE MOHAMMED BENALI FACT 2024-0042",
+  "tokens": [
+   "MOHAMED",
+   "BENALI"
+  ],
+  "clean": "MOHAMED BENALI",
+  "skeleton": "MHMD BNL",
+  "key": "BENALI MOHAMED",
+  "refs": [
+   "2024-0042"
+  ],
+  "chq": ""
+ },
+ {
+  "label": "VIREMENT SARL EL AMEL FA2024/0117",
+  "tokens": [
+   "ELAMEL"
+  ],
+  "clean": "ELAMEL",
+  "skeleton": "ML",
+  "key": "ELAMEL",
+  "refs": [
+   "2024-0117"
+  ],
+  "chq": ""
+ },
+ {
+  "label": "CHQ N° 1234567 ETS BOUZID ABDELKADER",
+  "tokens": [
+   "BOUZID",
+   "ABDELKADER"
+  ],
+  "clean": "BOUZID ABDELKADER",
+  "skeleton": "BSD BDLKDR",
+  "key": "ABDELKADER BOUZID",
+  "refs": [],
+  "chq": "1234567"
+ },
+ {
+  "label": "A.KADER MEZIANE PAIEMENT FACTURE 2023-015",
+  "tokens": [
+   "ABDELKADER",
+   "MEZIANE"
+  ],
+  "clean": "ABDELKADER MEZIANE",
+  "skeleton": "BDLKDR MSN",
+  "key": "ABDELKADER MEZIANE",
+  "refs": [
+   "2023-0015"
+  ],
+  "chq": ""
+ },
+ {
+  "label": "B.ALI HOCINE REGLEMENT",
+  "tokens": [
+   "BENALI",
+   "HOCINE"
+  ],
+  "clean": "BENALI HOCINE",
+  "skeleton": "BNL HCN",
+  "key": "BENALI HOCINE",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "OULD ABBES YOUSSEF VERSEMENT ESPECES",
+  "tokens": [
+   "OULDABBES",
+   "YOUCEF"
+  ],
+  "clean": "OULDABBES YOUCEF",
+  "skeleton": "LDBS CF",
+  "key": "OULDABBES YOUCEF",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "محمد بن علي شركة",
+  "tokens": [
+   "MOHAMED",
+   "BENALI"
+  ],
+  "clean": "MOHAMED BENALI",
+  "skeleton": "MHMD BNL",
+  "key": "BENALI MOHAMED",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "تحويل من احمد الطاهر فاتوره رقم 2024-0033",
+  "tokens": [
+   "AHMED",
+   "TAHAR"
+  ],
+  "clean": "AHMED TAHAR",
+  "skeleton": "HMD THR",
+  "key": "AHMED TAHAR",
+  "refs": [
+   "2024-0033"
+  ],
+  "chq": ""
+ },
+ {
+  "label": "الشركة ذات المسؤولية المحدودة بوعلام",
+  "tokens": [
+   "ELCHRKH",
+   "BOULAM"
+  ],
+  "clean": "ELCHRKH BOULAM",
+  "skeleton": "CRK BLM",
+  "key": "BOULAM ELCHRKH",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "عبد القادر مصطفى ولد احمد",
+  "tokens": [
+   "ABDELKADR",
+   "MUSTAPHA",
+   "OULDAHMED"
+  ],
+  "clean": "ABDELKADR MUSTAPHA OULDAHMED",
+  "skeleton": "BDLKDR MSTF LDHMD",
+  "key": "ABDELKADR MUSTAPHA OULDAHMED",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "SPA GROUPE BEN SLIMANE ET FILS",
+  "tokens": [
+   "BENSLIMANE",
+   "FILS"
+  ],
+  "clean": "BENSLIMANE FILS",
+  "skeleton": "BNSLMN FLS",
+  "key": "BENSLIMANE FILS",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "ABDEL KADER BENSALAH REF 20240055",
+  "tokens": [
+   "ABDELKADER",
+   "BENSALAH"
+  ],
+  "clean": "ABDELKADER BENSALAH",
+  "skeleton": "BDLKDR BNSLH",
+  "key": "ABDELKADER BENSALAH",
+  "refs": [
+   "2024-0055"
+  ],
+  "chq": ""
+ },
+ {
+  "label": "Éts Mélissa Zerrouki & Fils",
+  "tokens": [
+   "MELISSA",
+   "ZERROUKI",
+   "FILS"
+  ],
+  "clean": "MELISSA ZERROUKI FILS",
+  "skeleton": "MLS SRK FLS",
+  "key": "FILS MELISSA ZERROUKI",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "M'HAMED L'ARBI",
+  "tokens": [
+   "MOHAMED",
+   "LARBI"
+  ],
+  "clean": "MOHAMED LARBI",
+  "skeleton": "MHMD LRB",
+  "key": "LARBI MOHAMED",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "VIR MR KHALID EL HADJ / AIT AHMED",
+  "tokens": [
+   "KHALED",
+   "ELHADJ",
+   "AITAHMED"
+  ],
+  "clean": "KHALED ELHADJ AITAHMED",
+  "skeleton": "KLD HJ THMD",
+  "key": "AITAHMED ELHADJ KHALED",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "CHEQUE 7654321 REMISE 12/03",
+  "tokens": [],
+  "clean": "",
+  "skeleton": "",
+  "key": "",
+  "refs": [],
+  "chq": "7654321"
+ },
+ {
+  "label": "CH N 123456 SOC DJAMAL",
+  "tokens": [
+   "SOC",
+   "DJAMEL"
+  ],
+  "clean": "SOC DJAMEL",
+  "skeleton": "SC JML",
+  "key": "DJAMEL SOC",
+  "refs": [],
+  "chq": "123456"
+ },
+ {
+  "label": "INV-2024-0007 INV 2024 0008 FACT N 2024/9999",
+  "tokens": [
+   "INV",
+   "INV"
+  ],
+  "clean": "INV INV",
+  "skeleton": "NV NV",
+  "key": "INV INV",
+  "refs": [
+   "2024-0007",
+   "2024-0008",
+   "2024-9999"
+  ],
+  "chq": ""
+ },
+ {
+  "label": "",
+  "tokens": [],
+  "clean": "",
+  "skeleton": "",
+  "key": "",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "   ",
+  "tokens": [],
+  "clean": "",
+  "skeleton": "",
+  "key": "",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "AL AMANA AL HOUDA",
+  "tokens": [
+   "ELAMANA",
+   "ELHOUDA"
+  ],
+  "clean": "ELAMANA ELHOUDA",
+  "skeleton": "MN HD",
+  "key": "ELAMANA ELHOUDA",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "ABD ELRAHMANE NOUR-EDDINE",
+  "tokens": [
+   "ABDERRAHMANE",
+   "NOUR",
+   "EDDINE"
+  ],
+  "clean": "ABDERRAHMANE NOUR EDDINE",
+  "skeleton": "BDRHMN NR DN",
+  "key": "ABDERRAHMANE EDDINE NOUR",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "ʿAbd al-Qādir Çelik",
+  "tokens": [
+   "ABDAL",
+   "QADIR",
+   "CELIK"
+  ],
+  "clean": "ABDAL QADIR CELIK",
+  "skeleton": "BDL KDR CLK",
+  "key": "ABDAL CELIK QADIR",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "AE KADER and Q-X-W-Z WASHINGTON",
+  "tokens": [
+   "ABDELKADER",
+   "AND",
+   "Q",
+   "X",
+   "W",
+   "Z",
+   "WASHINGTON"
+  ],
+  "clean": "ABDELKADER AND Q X W Z WASHINGTON",
+  "skeleton": "BDLKDR ND K KS S CNGTN",
+  "key": "ABDELKADER AND Q W WASHINGTON X Z",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "SARL 123 456 ABC12 DE",
+  "tokens": [],
+  "clean": "",
+  "skeleton": "",
+  "key": "",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "ياسين وليد قاسم",
+  "tokens": [
+   "YASIN",
+   "WLID",
+   "KASM"
+  ],
+  "clean": "YASIN WLID KASM",
+  "skeleton": "SN LD KSM",
+  "key": "KASM WLID YASIN",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "MOHAMED ALI mixte محمد SARL",
+  "tokens": [
+   "MOHAMED",
+   "ALI",
+   "MIXTE",
+   "MOHAMED"
+  ],
+  "clean": "MOHAMED ALI MIXTE MOHAMED",
+  "skeleton": "MHMD L MKST MHMD",
+  "key": "ALI MIXTE MOHAMED MOHAMED",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "CHQ 12345 REJET CHEQUE N 98765432 FACTURE 2022-123 2022-123456",
+  "tokens": [
+   "REJET"
+  ],
+  "clean": "REJET",
+  "skeleton": "RJT",
+  "key": "REJET",
+  "refs": [
+   "2022-0123"
+  ],
+  "chq": "98765432"
+ },
+ {
+  "label": "BEN ALI BEN",
+  "tokens": [
+   "BENALI",
+   "BEN"
+  ],
+  "clean": "BENALI BEN",
+  "skeleton": "BNL BN",
+  "key": "BEN BENALI",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "ouled hadj ould abdelaziz",
+  "tokens": [
+   "OULED",
+   "HADJ",
+   "OULDABDELAZIZ"
+  ],
+  "clean": "OULED HADJ OULDABDELAZIZ",
+  "skeleton": "LD HJ LDBDLS",
+  "key": "HADJ OULDABDELAZIZ OULED",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "ﻣﺤﻤﺪ ﺑﻦ ﻋﻠﻲ",
+  "tokens": [],
+  "clean": "",
+  "skeleton": "",
+  "key": "",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "اﻟﻄﺎﻫﺮ ﺻﺎﻟﺢ",
+  "tokens": [],
+  "clean": "",
+  "skeleton": "",
+  "key": "",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "DJAMEL BELKACEM\tHASSANE",
+  "tokens": [
+   "DJAMEL",
+   "BELKACEM",
+   "HASSAN"
+  ],
+  "clean": "DJAMEL BELKACEM HASSAN",
+  "skeleton": "JML BLKCM HSN",
+  "key": "BELKACEM DJAMEL HASSAN",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "ABDELRAHMAN B ABDALLAH",
+  "tokens": [
+   "ABDELRAHMAN",
+   "BENABDALLAH"
+  ],
+  "clean": "ABDELRAHMAN BENABDALLAH",
+  "skeleton": "BDLRHMN BNBDLH",
+  "key": "ABDELRAHMAN BENABDALLAH",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "VIR RECU LAKHAL MOHAMED FACT 2026-0264",
+  "tokens": [
+   "LAKHAL",
+   "MOHAMED"
+  ],
+  "clean": "LAKHAL MOHAMED",
+  "skeleton": "LKL MHMD",
+  "key": "LAKHAL MOHAMED",
+  "refs": [
+   "2026-0264"
+  ],
+  "chq": ""
+ },
+ {
+  "label": "VRT ORD RACHID BELKACEM REF 16888",
+  "tokens": [
+   "RACHID",
+   "BELKACEM"
+  ],
+  "clean": "RACHID BELKACEM",
+  "skeleton": "RCD BLKCM",
+  "key": "BELKACEM RACHID",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "COMMISSION VIREMENT",
+  "tokens": [
+   "COMMISSION"
+  ],
+  "clean": "COMMISSION",
+  "skeleton": "CMSN",
+  "key": "COMMISSION",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "VRT ORD MAHDI K REF 94507",
+  "tokens": [
+   "MAHDI",
+   "K"
+  ],
+  "clean": "MAHDI K",
+  "skeleton": "MHD K",
+  "key": "K MAHDI",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "REGLEMENT FA 2026-0166 SPA BELKACEM RACHID",
+  "tokens": [
+   "BELKACEM",
+   "RACHID"
+  ],
+  "clean": "BELKACEM RACHID",
+  "skeleton": "BLKCM RCD",
+  "key": "BELKACEM RACHID",
+  "refs": [
+   "2026-0166"
+  ],
+  "chq": ""
+ },
+ {
+  "label": "VIR RECU MEZIANE K",
+  "tokens": [
+   "MEZIANE",
+   "K"
+  ],
+  "clean": "MEZIANE K",
+  "skeleton": "MSN K",
+  "key": "K MEZIANE",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "VIREMENT DE SPA DJEBBAR ",
+  "tokens": [
+   "DJEBBAR"
+  ],
+  "clean": "DJEBBAR",
+  "skeleton": "JBR",
+  "key": "DJEBBAR",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "REGLEMENT FA 2026-0514 LAKHAL KHALED",
+  "tokens": [
+   "LAKHAL",
+   "KHALED"
+  ],
+  "clean": "LAKHAL KHALED",
+  "skeleton": "LKL KLD",
+  "key": "KHALED LAKHAL",
+  "refs": [
+   "2026-0514"
+  ],
+  "chq": ""
+ },
+ {
+  "label": "تحويل من قرفي علي",
+  "tokens": [
+   "KRFI",
+   "ALI"
+  ],
+  "clean": "KRFI ALI",
+  "skeleton": "KRF L",
+  "key": "ALI KRFI",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "تحويل من شركة زروقي",
+  "tokens": [
+   "ZROUKI"
+  ],
+  "clean": "ZROUKI",
+  "skeleton": "SRK",
+  "key": "ZROUKI",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "تحويل من مباركي يوسف",
+  "tokens": [
+   "MBARKI",
+   "YOUCEF"
+  ],
+  "clean": "MBARKI YOUCEF",
+  "skeleton": "MBRK CF",
+  "key": "MBARKI YOUCEF",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "VIREMENT DE SNC MEZIANE A",
+  "tokens": [
+   "MEZIANE"
+  ],
+  "clean": "MEZIANE",
+  "skeleton": "MSN",
+  "key": "MEZIANE",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "VIREMENT FACTURE N 2026-0569",
+  "tokens": [],
+  "clean": "",
+  "skeleton": "",
+  "key": "",
+  "refs": [
+   "2026-0569"
+  ],
+  "chq": ""
+ },
+ {
+  "label": "REMISE CHQ N 9227220 BENYAHIA NOUTEDDINE",
+  "tokens": [
+   "BENYAHIA",
+   "NOUTEDDINE"
+  ],
+  "clean": "BENYAHIA NOUTEDDINE",
+  "skeleton": "BNH NTDN",
+  "key": "BENYAHIA NOUTEDDINE",
+  "refs": [],
+  "chq": "9227220"
+ },
+ {
+  "label": "REGLEMENT FA 2026-0373 TALEB OMAR",
+  "tokens": [
+   "TALEB",
+   "OMAR"
+  ],
+  "clean": "TALEB OMAR",
+  "skeleton": "TLB MR",
+  "key": "OMAR TALEB",
+  "refs": [
+   "2026-0373"
+  ],
+  "chq": ""
+ },
+ {
+  "label": "COMMISSION VIREMENT",
+  "tokens": [
+   "COMMISSION"
+  ],
+  "clean": "COMMISSION",
+  "skeleton": "CMSN",
+  "key": "COMMISSION",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "VIREMENT مؤسسة براهيمي",
+  "tokens": [
+   "BRAHIMI"
+  ],
+  "clean": "BRAHIMI",
+  "skeleton": "BRHM",
+  "key": "BRAHIMI",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "VIREMENT FACTURE N 2026-0616",
+  "tokens": [],
+  "clean": "",
+  "skeleton": "",
+  "key": "",
+  "refs": [
+   "2026-0616"
+  ],
+  "chq": ""
+ },
+ {
+  "label": "REMISE CHQ N 5500589 GHERNI SAID",
+  "tokens": [
+   "GHERNI",
+   "SAID"
+  ],
+  "clean": "GHERNI SAID",
+  "skeleton": "GRN SD",
+  "key": "GHERNI SAID",
+  "refs": [],
+  "chq": "5500589"
+ },
+ {
+  "label": "VERSEMENT DERRADJI A.KADER",
+  "tokens": [
+   "DERRADJI",
+   "ABDELKADER"
+  ],
+  "clean": "DERRADJI ABDELKADER",
+  "skeleton": "DRJ BDLKDR",
+  "key": "ABDELKADER DERRADJI",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "VIREMENT الهاشمي رَشيد",
+  "tokens": [
+   "ELHACHMI",
+   "RACHID"
+  ],
+  "clean": "ELHACHMI RACHID",
+  "skeleton": "HCM RCD",
+  "key": "ELHACHMI RACHID",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "VIREMENT DE BOUCHAMA BATIMENT",
+  "tokens": [
+   "BOUCHAMA",
+   "BATIMENT"
+  ],
+  "clean": "BOUCHAMA BATIMENT",
+  "skeleton": "BCM BTMNT",
+  "key": "BATIMENT BOUCHAMA",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "VIR RECU OUAHRANI EL SALIM FACT 2026-0015",
+  "tokens": [
+   "OUAHRANI",
+   "ELSALIM"
+  ],
+  "clean": "OUAHRANI ELSALIM",
+  "skeleton": "HRN SLM",
+  "key": "ELSALIM OUAHRANI",
+  "refs": [
+   "2026-0015"
+  ],
+  "chq": ""
+ },
+ {
+  "label": "REMISE CHQ N 1889047 SPA OUAHRANI IMPORT EXPORT",
+  "tokens": [
+   "OUAHRANI",
+   "IMPORT",
+   "EXPORT"
+  ],
+  "clean": "OUAHRANI IMPORT EXPORT",
+  "skeleton": "HRN MPRT KSPRT",
+  "key": "EXPORT IMPORT OUAHRANI",
+  "refs": [],
+  "chq": "1889047"
+ },
+ {
+  "label": "VIR RECU AHMED MEZIANE FACT 2026-0167",
+  "tokens": [
+   "AHMED",
+   "MEZIANE"
+  ],
+  "clean": "AHMED MEZIANE",
+  "skeleton": "HMD MSN",
+  "key": "AHMED MEZIANE",
+  "refs": [
+   "2026-0167"
+  ],
+  "chq": ""
+ },
+ {
+  "label": "VIREMENT FACTURE N 2026-0563",
+  "tokens": [],
+  "clean": "",
+  "skeleton": "",
+  "key": "",
+  "refs": [
+   "2026-0563"
+  ],
+  "chq": ""
+ },
+ {
+  "label": "تحويل من حميدي حسّن",
+  "tokens": [
+   "HMIDI",
+   "HASSAN"
+  ],
+  "clean": "HMIDI HASSAN",
+  "skeleton": "HMD HSN",
+  "key": "HASSAN HMIDI",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "VIR RECU DJ YAHIA FACT 2026-0026",
+  "tokens": [
+   "DJ",
+   "YAHIA"
+  ],
+  "clean": "DJ YAHIA",
+  "skeleton": "J H",
+  "key": "DJ YAHIA",
+  "refs": [
+   "2026-0026"
+  ],
+  "chq": ""
+ },
+ {
+  "label": "VIREMENT شركة قاسي علي",
+  "tokens": [
+   "KASI",
+   "ALI"
+  ],
+  "clean": "KASI ALI",
+  "skeleton": "KS L",
+  "key": "ALI KASI",
+  "refs": [],
+  "chq": ""
+ },
+ {
+  "label": "تحويل من شركة فرحات",
+  "tokens": [
+   "FRHAT"
+  ],
+  "clean": "FRHAT",
+  "skeleton": "FRHT",
+  "key": "FRHAT",
+  "refs": [],
+  "chq": ""
+ }
+]
