@@ -71,6 +71,19 @@ pub enum Band {
     Event,
 }
 
+impl Band {
+    /// Snake-case name, as serialized.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Band::Confident => "confident",
+            Band::Review => "review",
+            Band::Unmatched => "unmatched",
+            Band::NotCustomer => "not_customer",
+            Band::Event => "event",
+        }
+    }
+}
+
 /// Customer dimension row.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct DimCustomer {

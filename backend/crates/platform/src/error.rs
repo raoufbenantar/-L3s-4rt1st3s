@@ -15,6 +15,9 @@ pub enum PlatformError {
         #[source]
         source: std::io::Error,
     },
+    /// A table name that is not part of the store schema.
+    #[error("unknown table '{0}'")]
+    UnknownTable(String),
     /// A JSON column could not be encoded or decoded.
     #[error("invalid JSON in store: {0}")]
     Json(#[from] serde_json::Error),

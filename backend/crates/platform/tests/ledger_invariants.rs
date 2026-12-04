@@ -145,3 +145,28 @@ fn parity_with_python_output() {
     let expected_lines: serde_json::Value = serde_json::from_str(r#"[{"line_id": "P", "date": "2024-03-05", "amount": 10050, "kind": "credit_matched", "customer_key": "C1", "allocated": 10050, "unapplied": 0, "status": "approved", "band": "confident"}, {"line_id": "R", "date": "2024-03-09", "amount": -10050, "kind": "reversal", "customer_key": "C1", "allocated": -10050, "unapplied": 0, "status": "approved", "band": "event"}, {"line_id": "F", "date": "2024-03-09", "amount": -150, "kind": "fee", "customer_key": null, "allocated": 0, "unapplied": 0, "status": "none", "band": "none"}, {"line_id": "U", "date": "2024-03-09", "amount": 300, "kind": "credit_unmatched", "customer_key": null, "allocated": 0, "unapplied": 300, "status": "none", "band": "none"}, {"line_id": "Q", "date": "2024-03-06", "amount": 500, "kind": "credit_matched", "customer_key": "C1", "allocated": 500, "unapplied": 0, "status": "proposed", "band": "review"}]"#).unwrap();
     assert_eq!(led.to_dict()["lines"], expected_lines);
 }
+
+#[test]
+fn rejected_releases_allocations() {
+    let l = reconcile(&[line("L1", 10, 100, LineType::CustomerPayment)], &[invoice("A", "C1", 1, 1000)],
+                      &[mtch("L1", Some("C1"), "rejected", Band::Review, &[("A", 100)])]);
+    assert!(l.ok());
+    assert_eq!(l.lines[0].kind, "credit_unmatched");
+    assert_eq!(l.lines[0].unapplied, 100);
+    assert!(l.invoices.is_empty());
+}
+
+#[test]
+fn json_keys_in_python_order() {
+    let l = reconcile(&[line("L1", 10, 100, LineType::CustomerPayment)], &[invoice("A", "C1", 1, 1000)],
+                      &[mtch("L1", Some("C1"), "proposed", Band::Review, &[("A", 100)])]);
+    let keys = |v: &serde_json::Value| v.as_object().unwrap().keys().cloned().collect::<Vec<_>>();
+    assert_eq!(keys(&l.to_dict()), ["ok", "totals", "violations", "lines", "invoices"]);
+    let api = l.api_json(true);
+    assert_eq!(keys(&api), ["ok", "violations", "totals", "invoices"]);
+    assert_eq!(keys(&api["totals"]), ["credits", "debits", "allocated_committed", "allocated_reserved", "unapplied",
+        "unapplied_unmatched", "fees", "reversals", "other_debits", "lines", "net", "invoices_touched",
+        "invoices_closed_if_all_approved"]);
+    assert_eq!(keys(&api["invoices"][0]), ["invoice_no", "customer_key", "residual_before", "committed", "reserved",
+        "reversed", "residual_after", "residual_if_all_approved"]);
+}

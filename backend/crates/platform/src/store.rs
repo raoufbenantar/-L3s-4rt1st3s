@@ -194,7 +194,7 @@ impl Store {
     /// Row count of a store table (tests, diagnostics). Unknown tables are an error.
     pub fn count(&self, table: &str) -> Result<i64> {
         if !RESETTABLE.contains(&table) && table != "audit_log" {
-            return Err(PlatformError::Db(rusqlite::Error::InvalidParameterName(table.to_owned())));
+            return Err(PlatformError::UnknownTable(table.to_owned()));
         }
         Ok(self.db.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r.get(0))?)
     }

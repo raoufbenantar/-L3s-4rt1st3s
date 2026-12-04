@@ -30,14 +30,16 @@ fn store_round_trip() {
     s.save_lines(&[line], "B1").unwrap();
     s.save_matches(&[m.clone(), FactPaymentMatch { line_id: "L2".into(), approved_by: String::new(), ..m }]).unwrap();
     s.lineage("B1", "bank_statement", "f.csv", "h", "p", 1, &json!({"ok": true})).unwrap();
-    s.audit("system", "import", "f.csv", &json!({"lines": 1})).unwrap();
+    s.audit("system", "import", "f.csv", &json!({"lines": 1, "nom": "é", "z": 0, "a": 1})).unwrap();
     s.audit("sam", "decision:approve", "L", &json!({"before": "proposed"})).unwrap();
     for (t, n) in [("dim_customer", 1), ("fact_invoice", 1), ("fact_bank_line", 1), ("fact_payment_match", 2), ("meta_lineage", 1)] {
         assert_eq!(s.count(t).unwrap(), n, "{t}");
     }
     let tail = s.audit_tail(10).unwrap();
     assert_eq!(tail.iter().map(|e| e.action.as_str()).collect::<Vec<_>>(), ["decision:approve", "import"]);
-    assert_eq!(tail[1].detail, json!({"lines": 1}));
+    assert_eq!(tail[1].detail, json!({"lines": 1, "nom": "é", "z": 0, "a": 1}));
+    let keys: Vec<&str> = tail[1].detail.as_object().unwrap().keys().map(String::as_str).collect();
+    assert_eq!(keys, ["lines", "nom", "z", "a"]);
     assert_eq!(s.audit_tail(1).unwrap().len(), 1);
     let lin = s.lineage_rows().unwrap();
     assert_eq!((lin[0].batch.as_str(), lin[0].records, &lin[0].checks), ("B1", 1, &json!({"ok": true})));
@@ -64,5 +66,5 @@ fn raw_columns_follow_python_layout() {
     m.line_id = "L2".into();
     s.save_matches(&[m]).unwrap();
     assert_eq!(s.count("fact_payment_match").unwrap(), 2);
-    assert!(s.count("nope").is_err());
+    assert!(matches!(s.count("nope"), Err(matchpay_platform::PlatformError::UnknownTable(_))));
 }

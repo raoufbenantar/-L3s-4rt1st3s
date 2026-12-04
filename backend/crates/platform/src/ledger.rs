@@ -22,10 +22,6 @@ fn is_committed(status: &str) -> bool {
     COMMITTED.contains(&status)
 }
 
-fn band_str(band: Band) -> String {
-    serde_json::to_value(band).ok().and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_default()
-}
-
 /// Money view of one bank line.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct LineMoney {
@@ -178,7 +174,7 @@ pub fn reconcile(lines: &[FactBankLine], invoices: &[FactInvoice], matches: &[Fa
     for l in lines {
         let m = by_line.get(l.line_id.as_str()).copied();
         let status = m.map_or("none", |m| m.status.as_str());
-        let band = m.map_or_else(|| "none".to_owned(), |m| band_str(m.band));
+        let band = m.map_or_else(|| "none".to_owned(), |m| m.band.as_str().to_owned());
         let allocs = m.map_or(&[][..], |m| m.allocations.as_slice());
         let customer_key = m.and_then(|m| m.customer_key.clone());
         if l.amount > 0 {
