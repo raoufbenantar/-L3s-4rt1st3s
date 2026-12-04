@@ -192,7 +192,13 @@ mod tests {
 
     #[test]
     fn event_journals_are_not_ambiguous_between_log_concepts() {
-        let s = classify_columns(&cols(&["horodatage", "utilisateur", "operation", "document", "montant"]));
+        let s = classify_columns(&cols(&[
+            "horodatage",
+            "utilisateur",
+            "operation",
+            "document",
+            "montant",
+        ]));
         assert_eq!(s[0].canonical_table, "process_events");
         assert!(s[0].p >= 0.85, "{}", s[0].p);
     }

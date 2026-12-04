@@ -5,6 +5,9 @@
 	import { toasts } from '#lib/toast.svelte.js';
 	import { resolve } from '$app/paths';
 	import { goto, refreshAll } from '$app/navigation';
+	import DecisionPanel from '#lib/components/DecisionPanel.svelte';
+	import ProofPanel from '#lib/components/ProofPanel.svelte';
+	import { guide } from '#lib/guide.svelte.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -81,12 +84,19 @@
 			<p class="eyebrow">Chaque virement, son client. Chaque facture, son paiement.</p>
 			<h1>Trouver les données. Les organiser. En faire des décisions.</h1>
 		</div>
-		{#if st?.loaded}
-			<button class="btn primary" onclick={run} disabled={running}>
-				{running ? 'Rapprochement…' : st.ran ? 'Relancer le rapprochement' : 'Lancer le rapprochement'}
-			</button>
-		{/if}
+		<div class="head-acts">
+			<button class="btn" onclick={() => guide.start()}>Démo guidée</button>
+			{#if st?.loaded}
+				<button class="btn primary" onclick={run} disabled={running}>
+					{running ? 'Rapprochement…' : st.ran ? 'Relancer le rapprochement' : 'Lancer le rapprochement'}
+				</button>
+			{/if}
+		</div>
 	</header>
+
+	{#if s && data.lines.length}
+		<DecisionPanel lines={data.lines} ledger={data.ledger} />
+	{/if}
 
 	<!-- The three pillars: the mark reads left to right as the product (arrows → ring → check) -->
 	<section class="pillars" aria-label="Les trois piliers">
@@ -223,6 +233,10 @@
 			</div>
 		</section>
 
+		{#if data.proof && data.proof.payments > 0}
+			<ProofPanel proof={data.proof} />
+		{/if}
+
 		{#if data.ledger}
 			{@const t = data.ledger.totals}
 			<section class="card pad money" aria-label="Bilan monétaire">
@@ -259,6 +273,11 @@
 {/if}
 
 <style>
+	.head-acts {
+		display: flex;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+	}
 	.head {
 		display: flex;
 		align-items: end;

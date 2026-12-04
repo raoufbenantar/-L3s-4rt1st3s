@@ -5,6 +5,7 @@
 
 mod agent;
 mod catalog;
+mod demo;
 mod evidence;
 mod gate;
 mod imports;
@@ -37,6 +38,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .merge(imports::routes())
         .merge(review::routes())
         .merge(evidence::routes())
+        .merge(demo::routes())
         .merge(gate::routes())
         .merge(catalog::routes())
         .merge(jobs::routes())
@@ -69,7 +71,7 @@ async fn api_not_found() -> ApiError {
 }
 
 async fn openapi() -> Json<Value> {
-    const ROUTES: [(&str, &str); 39] = [
+    const ROUTES: [(&str, &str); 40] = [
         ("/api/health", "get"),
         ("/api/sources/state", "get"),
         ("/api/sources/switch", "post"),
@@ -92,6 +94,7 @@ async fn openapi() -> Json<Value> {
         ("/api/audit", "get"),
         ("/api/quality", "get"),
         ("/api/results", "get"),
+        ("/api/demo/proof", "get"),
         ("/api/gate/manifest", "get"),
         ("/api/gate/scan", "post"),
         ("/api/gate/approve", "post"),

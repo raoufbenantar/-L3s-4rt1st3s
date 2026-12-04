@@ -6,6 +6,7 @@
 	import BandBadge from '#lib/components/BandBadge.svelte';
 	import LinePanel from '#lib/components/LinePanel.svelte';
 	import { page } from '$app/state';
+	import { untrack } from 'svelte';
 	import { goto, invalidate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
@@ -37,6 +38,21 @@
 	});
 	const confidentPending = $derived(counts.confident ?? 0);
 	const selectedIndex = $derived(detail ? shown.findIndex((l) => l.line_id === detail!.line_id) : -1);
+
+	// Deep link (?line=ID), used by the guided demo: open that line once per link. A navigation to a
+	// tab without a line closes any open detail, so the guide never shows a stale line.
+	let deepLinked = '';
+	$effect(() => {
+		const id = page.url.searchParams.get('line');
+		const tabId = tab.id;
+		if (id && id !== deepLinked) {
+			deepLinked = id;
+			open(id);
+		} else if (!id && tabId) {
+			deepLinked = '';
+			untrack(() => (detail = null));
+		}
+	});
 
 	function setTab(id: string) {
 		const url = new URL(page.url.href);

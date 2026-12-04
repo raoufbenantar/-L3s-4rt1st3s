@@ -54,7 +54,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-Expected baseline: **126 tests passed, zero failed**, `cargo fmt --all -- --check` clean, and `cargo clippy --workspace --all-targets -- -D warnings` clean (2026-12-04, enterprise platform crates included; fmt and clippy run with the official Rust 1.75.0 toolchain).
+Expected baseline: **128 tests passed, zero failed**, `cargo fmt --all -- --check` clean, and `cargo clippy --workspace --all-targets -- -D warnings` clean (2026-12-04, enterprise platform crates included; fmt and clippy run with the official Rust 1.75.0 toolchain).
 
 ### 2. Inspect the important boundaries
 

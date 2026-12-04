@@ -18,6 +18,7 @@ matchpay-ontology.workspace = true
 matchpay-gate.workspace = true
 matchpay-process-agent.workspace = true
 serde_yaml.workspace = true
+csv.workspace = true
 futures-util = { version = "=0.3.34", default-features = false }
 serde.workspace = true
 serde_json.workspace = true

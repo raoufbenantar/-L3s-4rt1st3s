@@ -70,7 +70,7 @@ async fn complete_demo_review_export_flow() {
     assert_eq!(health["model"], true);
     assert_eq!(health["profiles"], json!(["generic_csv", "semicolon_fr"]));
     let (_, openapi) = json_response(&app, "GET", "/api/openapi.json", None).await;
-    assert_eq!(openapi["paths"].as_object().unwrap().len(), 39);
+    assert_eq!(openapi["paths"].as_object().unwrap().len(), 40);
 
     let (status, error) =
         json_response(&app, "POST", "/api/run", Some(json!({"user":"comptable"}))).await;

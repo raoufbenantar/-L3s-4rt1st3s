@@ -20,16 +20,19 @@ Integrity filter for every slide (plan "never say"): no "the only…", no "AI wi
 | 12 | Market | Low case ≈ 0.49 B DA/yr; alternatives |
 | 13 | GTM & risks | Two channels, first 10, [real action], tests already planned; slogan |
 
-## Demo script (2 minutes, rehearsed; backup: screen recording of the same run)
+## Demo script (2 minutes, rehearsed; backup: `docs/brand/promo/matchpay-app-walkthrough.mp4`)
 
-1. (0:00) "A month of statement lines from a synthetic wholesaler: 415 lines, 400 customer payments." Dashboard → **Charger la démo et rapprocher**.
-2. (0:15) Dashboard counters: confident / to review / unmatched / bounced cheques; "Qui a trouvé quoi": rule vs model vs model + combination.
+The app carries this script: **Vue d’ensemble → Démo guidée** opens a presenter panel (9 steps, the line to say, and a « Montrer » button that jumps to the exact line). It works on both backends. Business logic of the order: the judge first sees the **decision in dinars** (who paid, who to block, what to clarify), then **why** it is trustworthy (evidence, abstention, human approval), then the **proof on this very statement**.
+
+1. (0:00) "A month of statement lines from a synthetic wholesaler: 415 lines, 400 customer payments." Guide step 1 loads and matches.
+2. (0:15) **Ce que ce relevé change** (finance manager view): 79 customers paid → 455 invoices leave the chase list once validated; 3 customers to put on credit hold (bounced cheques, named); 53 partial payments → chase the remainder, not the invoice; 16.3 M DA to clarify. "Everything is a proposal until the accountant validates it."
 3. (0:35) **Vérifier** → open a line with an Arabic label → evidence card: recognised form, probability, the reasons ▲/▼.
 4. (0:55) Open a grouped payment: three invoices summing exactly to the amount, inside that customer only.
 5. (1:10) In the **À vérifier** tab, open an ambiguous line (surname + initial only: `VIREMENT DE GUERFI S` — SARL GUERFI SALIM or EURL GUERFI SALAH?): the system abstains → **Corriger**, pick the customer and the invoices; the total check turns green; save → logged.
 6. (1:30) **Chèques rejetés**: the rejection linked to its deposit; proposal to re-open the invoices and put the customer on hold.
 7. (1:40) **Confiants** → "Valider les N confiants" (each approval logged by name) → **Exporter** → open `odoo_payments.csv` in Excel.
-8. (1:55) "Every line approved by a human. Everything ran on this laptop: no external API." (True: local model, bundled fonts, no outbound call.)
+8. (1:55) **Sur ce relevé : la règle seule contre MatchPay** (guide step 9): the invoice-number rule alone settles 120 lines (79.3 M DA, 21 %); MatchPay proposes 392 (372.7 M DA, 97 %); 309 of 310 confident proposals are right against the synthetic truth, and in « à vérifier » the top proposal is right 60 times out of 82, which is exactly why a human decides there.
+9. (2:05) "Every line approved by a human. Everything ran on this laptop: no external API." (True: local model, bundled fonts, no outbound call.)
 
 ## Q&A defense
 

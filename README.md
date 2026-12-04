@@ -25,7 +25,9 @@ make demo            # needs Python 3.11+ and Node 22.17+; opens on http://local
 make docker          # same app on http://localhost:8000
 ```
 
-Then: **Sources → Analyser les dossiers autorisés → Approuver** (or **Charger la démo et rapprocher**) → **Vérifier** (review queue, evidence card, approve / correct / reject; keys `J` `K` `A` `R`) → **Exporter**.
+Fastest path for judges: **Vue d’ensemble → Démo guidée** (a 9-step presenter panel that jumps to each key moment). The dashboard then shows what the statement changes for the finance manager (who paid, who to put on credit hold, what to clarify, in DA) and, on this very statement, the invoice-number rule alone versus MatchPay against the synthetic truth.
+
+Or manually: **Sources → Analyser les dossiers autorisés → Approuver** (or **Charger la démo et rapprocher**) → **Vérifier** (review queue, evidence card, approve / correct / reject; keys `J` `K` `A` `R`) → **Exporter**.
 **Preuve IA** shows the held-out evaluation. **Données** (pillar 2) shows the data tables, import checks and audit log; **Sources** (pillar 1) imports files.
 
 Other commands:

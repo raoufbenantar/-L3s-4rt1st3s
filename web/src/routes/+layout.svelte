@@ -13,6 +13,7 @@
 	import { resolve } from '$app/paths';
 	import { ROLES, Session, setSession } from '#lib/session.svelte.js';
 	import { toasts } from '#lib/toast.svelte.js';
+	import DemoGuide from '#lib/components/DemoGuide.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
@@ -103,6 +104,8 @@
 		</a>
 	{/each}
 </nav>
+
+<DemoGuide />
 
 <div class="toasts" aria-live="polite">
 	{#each toasts.items as t (t.id)}

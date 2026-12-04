@@ -5,6 +5,8 @@ Serves the built SvelteKit app from web/build when present.
 """
 from __future__ import annotations
 
+import csv
+
 import copy
 import hashlib
 import json
@@ -280,6 +282,37 @@ def summary():
         "not_customer": sum(1 for m in W.matches.values() if m.band == "not_customer"),
         "ran_at": W.meta.get("ran_at"), "run_seconds": W.meta.get("run_seconds"), "config_version": W.cfg_version,
     }
+
+
+@app.get("/api/demo/proof")
+def demo_proof():
+    """What the invoice-number rule alone does on THIS statement versus MatchPay, plus the accuracy of
+    the current proposals against the synthetic ground truth when the loaded dataset ships one."""
+    pay = [l for l in W.lines if W.matches.get(l.line_id) and W.matches[l.line_id].band not in ("not_customer", "event")]
+    def da(ls):
+        return sum(l.amount for l in ls) / 100
+    rule = [l for l in pay if W.matches[l.line_id].method == "rule"]
+    proposed = [l for l in pay if W.matches[l.line_id].customer_key]
+    confident = [l for l in pay if W.matches[l.line_id].band == "confident"]
+    out = {
+        "payments": len(pay), "da_total": da(pay),
+        "rule_only": {"lines": len(rule), "da": da(rule)},
+        "matchpay": {"proposed": len(proposed), "da_proposed": da(proposed), "confident": len(confident), "da_confident": da(confident)},
+        "truth": None,
+    }
+    src = W.meta.get("source") or ""
+    name = src.split("/")[0] if src.endswith("(SYNTHETIC)") else ""
+    tf = DATA / name / "truth.csv" if name in DEMO_SETS else None
+    if tf and tf.exists():
+        with open(tf, encoding="utf-8") as f:
+            by_pos = {int(r["position"]): r["customer_key"] for r in csv.DictReader(f)}
+        def score(ls):
+            ok = sum(1 for l in ls if W.matches[l.line_id].customer_key == by_pos.get(l.position))
+            return {"n": len(ls), "correct": ok}
+        review = [l for l in pay if W.matches[l.line_id].band == "review" and W.matches[l.line_id].customer_key]
+        out["truth"] = {"dataset": name, "rule": score(rule), "confident": score(confident), "review_top": score(review),
+                        "note": "vérité synthétique connue pour la démo"}
+    return out
 
 
 @app.get("/api/lines")

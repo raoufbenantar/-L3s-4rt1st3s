@@ -184,6 +184,14 @@ export class ApiError extends Error {
 
 type Fetch = typeof fetch;
 
+export interface DemoProof {
+	payments: number;
+	da_total: number;
+	rule_only: { lines: number; da: number };
+	matchpay: { proposed: number; da_proposed: number; confident: number; da_confident: number };
+	truth: null | { dataset: string; rule: { n: number; correct: number }; confident: { n: number; correct: number }; review_top: { n: number; correct: number }; note: string };
+}
+
 // ---- Enterprise platform (Rust backend only; the Python reference answers 404) ----
 export type Route = 'accept' | 'escalate' | 'human';
 export interface GateSource {
@@ -384,6 +392,7 @@ export const api = {
 	approveSources: (body: { statement: string; invoices: string; customers: string; user: string }) =>
 		call<AppStatus>(fetch, 'sources/approve', json(body)),
 	exportUrl: (kind: string, user: string) => `/api/export/${kind}?user=${encodeURIComponent(user)}`,
+	proof: (f: Fetch = fetch) => optional<DemoProof>(f, 'demo/proof'),
 	// Enterprise platform (null = this backend does not offer it).
 	gate: (f: Fetch = fetch) => optional<GateState>(f, 'gate/manifest'),
 	gateScan: (user: string) => call<{ manifest: Manifest; jobs: { job_id: string; job_type: string }[] }>(fetch, 'gate/scan', json({ user })),

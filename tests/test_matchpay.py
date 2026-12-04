@@ -287,3 +287,18 @@ def test_kill_switch_stops_scan_and_reads():
     assert c.post("/api/sources/switch", json={"enabled": True, "user": "admin"}).json()["enabled"] is True
     assert c.get("/api/sources/scan").status_code == 200
     assert any(a["action"] == "sources:switch" for a in c.get("/api/audit").json())
+
+
+def test_demo_proof_rule_vs_matchpay_against_synthetic_truth(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from matchpay import api
+    c = TestClient(api.app)
+    assert c.post("/api/import/demo/demo").status_code == 200
+    c.post("/api/run", json={"user": "test"})
+    p = c.get("/api/demo/proof").json()
+    assert p["payments"] == 400
+    assert p["rule_only"]["lines"] < p["matchpay"]["proposed"] <= p["payments"]
+    t = p["truth"]
+    assert t["dataset"] == "demo" and t["rule"]["correct"] == t["rule"]["n"]
+    assert t["confident"]["correct"] / t["confident"]["n"] >= 0.99
+    assert t["review_top"]["n"] > 0
