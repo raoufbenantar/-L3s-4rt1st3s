@@ -1,0 +1,14 @@
+# Bank profile: French-style export, semicolon, Windows-1256 (Arabic + French), debit/credit columns.
+# Column names are an assumption until a real Algerian bank sample is shared (plan §18.2 C2: "to verify").
+name: semicolon_fr
+bank: BANQUE_FR_STYLE
+encoding: cp1256
+delimiter: ";"
+date_format: "%d/%m/%Y"
+decimal: ","
+thousands: " "
+columns:
+  date: "Date opération"
+  label: "Libellé"
+  debit: "Débit"
+  credit: "Crédit"
