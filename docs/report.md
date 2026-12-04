@@ -149,8 +149,8 @@ A missing artifact caps its line at 50%.
 | M2 Messaging | Messaging sheet + audience-test note | Sheet **BUILT**; audience-test note **TEAM** |
 | P1 Prototype (tie-breaker #2) | Repo + live demo + AI vs baselines | **BUILT**; backup recording **TEAM** |
 | P2 Code | Modular repo, README | **BUILT** |
-| P3 UX | Figma user flow | **NOT DONE** (Figma connector needs `/mcp` authorization) |
-| P4 UI | Figma prototype desktop + mobile | **NOT DONE** (the app itself is responsive) |
+| P3 UX | Figma user flow | **BUILT** — https://www.figma.com/design/rPIqCMfAOmWpMr4Eln8R6H (user flow frame) |
+| P4 UI | Figma screens desktop + mobile | **BUILT** — 6 desktop + 4 mobile frames as editable layers (same file); clickable prototype links not added |
 | — | Mentor log | **TEAM** (template ready) |
 
 ---

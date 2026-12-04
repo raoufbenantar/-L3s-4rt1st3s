@@ -19,6 +19,6 @@ Status legend: ✅ in repo · 🟡 template ready, needs real input from the tea
 | 11 | Repo, README | P1, P2 | `../README.md` | ✅ |
 | 12 | Live demo + recorded backup | P1 | `make demo` / `make docker` | ✅ demo · ⬜ recording |
 | 13 | AI results table vs baselines | P1 | `../eval/results.md`, fresh set C check `../eval/near_twin_C.md`, algorithm spec `../docs/algorithm.md` | ✅ (SYNTHETIC) |
-| 14 | Figma user flow | P3 | — | ⬜ rebuild from the app's 4 screens |
-| 15 | Figma prototype (desktop + mobile) | P4 | — | ⬜ (the app itself is responsive: review table + mobile approval sheet) |
+| 14 | Figma user flow | P3 | https://www.figma.com/design/rPIqCMfAOmWpMr4Eln8R6H — frame « 1 · Parcours utilisateur — Bank Match » | ✅ |
+| 15 | Figma screens (desktop + mobile) | P4 | https://www.figma.com/design/rPIqCMfAOmWpMr4Eln8R6H — 6 desktop + 4 mobile frames, editable layers imported from the running app | ✅ screens · ⬜ clickable prototype links |
 | 16 | Decision log · mentor log | all | `decision-log.md`, `business/mentor-log.md` | ✅ · 🟡 |

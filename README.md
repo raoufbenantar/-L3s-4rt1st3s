@@ -15,7 +15,7 @@ Kodikos 3.0, Pool 2 (Data & Business Intelligence). **All data in this repositor
 2. **Data collection engine** — `matchpay/collect/discovery.py` scans only the allowlisted folders (`config/sources.yaml`), recognises bank statements, invoice exports and customer lists from their **header only** (CSV and Excel, so Google Sheets exports too; PDFs are detected, extraction is next), proposes a set, and ingests nothing until the admin approves. A kill switch (Sources page, or `enabled: false` in config) stops all folder collection.
 3. **BI data platform** — one canonical, traceable financial model (star schema in SQLite, Latin/Arabic name unification, lineage, append-only audit) with the MPA-1 money ledger checked on every run.
 
-Detailed status report, point by point: [`docs/report.md`](docs/report.md).
+Detailed status report, point by point: [`docs/report.md`](docs/report.md). Figma user flow and screens: https://www.figma.com/design/rPIqCMfAOmWpMr4Eln8R6H
 
 ## Run it (judges: about 3 minutes)
 

@@ -370,7 +370,7 @@
 		display: none;
 	}
 	/* With the detail panel open, keep the table readable: drop secondary columns first. */
-	@media (max-width: 1400px) {
+	@media (max-width: 1600px) {
 		.split .inv,
 		.split thead th:nth-child(5) {
 			display: none;
