@@ -20,7 +20,8 @@ fn repo_root() -> PathBuf {
 
 fn check(set: &str) {
     let fixture = repo_root().join(format!("backend/tests/fixtures/reference_{set}.json"));
-    let reference: Reference = serde_json::from_slice(&std::fs::read(&fixture).expect("fixture")).expect("fixture json");
+    let reference: Reference =
+        serde_json::from_slice(&std::fs::read(fixture).expect("fixture")).expect("fixture json");
     let ds = load_dataset(&repo_root(), set).expect("dataset");
 
     let loaded: BTreeSet<&str> = ds.lines.iter().map(|l| l.line_id.as_str()).collect();
@@ -30,8 +31,18 @@ fn check(set: &str) {
     assert_eq!(ds.truth.len(), ds.lines.len(), "{set}: truth rows");
 
     for l in &ds.lines {
-        assert_eq!(nz::tokens(&l.label_raw), reference.tokens[&l.line_id], "{set}: tokens of {:?}", l.label_raw);
-        assert_eq!(nz::skeleton(&l.label_raw), reference.skeleton[&l.line_id], "{set}: skeleton of {:?}", l.label_raw);
+        assert_eq!(
+            nz::tokens(&l.label_raw),
+            reference.tokens[&l.line_id],
+            "{set}: tokens of {:?}",
+            l.label_raw
+        );
+        assert_eq!(
+            nz::skeleton(&l.label_raw),
+            reference.skeleton[&l.line_id],
+            "{set}: skeleton of {:?}",
+            l.label_raw
+        );
     }
 }
 

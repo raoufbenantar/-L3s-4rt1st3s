@@ -111,12 +111,18 @@ pub fn config_version(raw: &[u8]) -> String {
 }
 
 fn read(path: &Path) -> Result<Vec<u8>> {
-    std::fs::read(path).map_err(|source| CoreError::Io { path: path.to_path_buf(), source })
+    std::fs::read(path).map_err(|source| CoreError::Io {
+        path: path.to_path_buf(),
+        source,
+    })
 }
 
 /// Parse a company configuration from raw YAML bytes, returning it with its version.
 pub fn parse_config(raw: &[u8], origin: &Path) -> Result<(CompanyConfig, String)> {
-    let cfg = serde_yaml::from_slice(raw).map_err(|source| CoreError::Yaml { path: origin.to_path_buf(), source })?;
+    let cfg = serde_yaml::from_slice(raw).map_err(|source| CoreError::Yaml {
+        path: origin.to_path_buf(),
+        source,
+    })?;
     Ok((cfg, config_version(raw)))
 }
 
@@ -136,7 +142,10 @@ pub fn load_process(dir: &Path, name: &str) -> Result<ProcessDef> {
 
 /// Every process definition in `dir`, sorted by file name (`runner.list_processes`).
 pub fn list_processes(dir: &Path) -> Result<Vec<ProcessDef>> {
-    let io = |source| CoreError::Io { path: dir.to_path_buf(), source };
+    let io = |source| CoreError::Io {
+        path: dir.to_path_buf(),
+        source,
+    };
     let mut stems = Vec::new();
     for entry in std::fs::read_dir(dir).map_err(io)? {
         let p = entry.map_err(io)?.path();
@@ -184,13 +193,19 @@ mod tests {
         assert_eq!(names, ["bank_match", "bounced_cheque_guard"]);
         assert_eq!(all[0].steps.len(), 5);
         assert_eq!(all[1].after.as_deref(), Some("bank_match"));
-        assert!(matches!(load_process(&dir, "nope"), Err(CoreError::UnknownProcess(_))));
+        assert!(matches!(
+            load_process(&dir, "nope"),
+            Err(CoreError::UnknownProcess(_))
+        ));
     }
 
     #[test]
     fn default_processes_when_empty() {
         let raw = b"company: X\nmatching: {candidates_per_line: 1, max_invoices_per_combination: 2, margin_top2: 0.1, min_probability: 0.2}\nexport: {journal: J}\n";
         let (cfg, _) = parse_config(raw, Path::new("mem")).unwrap();
-        assert_eq!(cfg.active_processes(), ["bank_match", "bounced_cheque_guard"]);
+        assert_eq!(
+            cfg.active_processes(),
+            ["bank_match", "bounced_cheque_guard"]
+        );
     }
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GatePanel from '#lib/components/GatePanel.svelte';
 	import { api, ApiError, type Scan, type ScanCandidate } from '#lib/api.js';
 	import { getSession } from '#lib/session.svelte.js';
 	import { toasts } from '#lib/toast.svelte.js';
@@ -191,6 +192,8 @@
 	{/if}
 </section>
 
+<div class="gate-slot"><GatePanel /></div>
+
 {#if error}
 	<div class="alert" role="alert">
 		<strong>{error}</strong>
@@ -246,6 +249,9 @@
 </section>
 
 <style>
+	.gate-slot {
+		margin: 1rem 0;
+	}
 	.head {
 		margin-bottom: 1.25rem;
 		display: grid;

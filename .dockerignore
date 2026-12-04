@@ -2,6 +2,7 @@
 web/node_modules
 web/build
 web/.svelte-kit
+backend/target
 data/matchpay.db
 data/dev_A
 data/test_B

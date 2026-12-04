@@ -44,7 +44,10 @@ impl CustomerIndex {
     /// Build the index from customers and the current invoices.
     pub fn new(customers: &[DimCustomer], invoices: &[FactInvoice]) -> Self {
         let mut index = CustomerIndex {
-            customers: customers.iter().map(|c| (c.customer_key.clone(), c.clone())).collect(),
+            customers: customers
+                .iter()
+                .map(|c| (c.customer_key.clone(), c.clone()))
+                .collect(),
             forms: HashMap::new(),
             open_by_customer: HashMap::new(),
             choices: Vec::new(),
@@ -52,7 +55,8 @@ impl CustomerIndex {
             choice_owner: Vec::new(),
         };
         for c in customers {
-            let spellings = std::iter::once((c.name.as_str(), false)).chain(c.aliases.iter().map(|a| (a.as_str(), true)));
+            let spellings = std::iter::once((c.name.as_str(), false))
+                .chain(c.aliases.iter().map(|a| (a.as_str(), true)));
             let mut forms = Vec::new();
             for (text, is_alias) in spellings {
                 let tokens = nz::tokens(text);
@@ -83,7 +87,10 @@ impl CustomerIndex {
     pub fn set_invoices(&mut self, invoices: &[FactInvoice]) {
         self.open_by_customer.clear();
         for i in invoices.iter().filter(|i| i.residual > 0) {
-            self.open_by_customer.entry(i.customer_key.clone()).or_default().push(i.clone());
+            self.open_by_customer
+                .entry(i.customer_key.clone())
+                .or_default()
+                .push(i.clone());
         }
     }
 
@@ -105,9 +112,19 @@ impl CustomerIndex {
         };
         add(extract(label_clean, &self.choices, token_set_ratio, k * 2));
         if !label_skel.is_empty() {
-            add(extract(label_skel, &self.skel_choices, token_set_ratio, k * 2));
+            add(extract(
+                label_skel,
+                &self.skel_choices,
+                token_set_ratio,
+                k * 2,
+            ));
         }
         found.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal)); // stable
-        found.into_iter().take(k).filter(|(_, s)| *s >= 40.0).map(|(ck, _)| ck.to_string()).collect()
+        found
+            .into_iter()
+            .take(k)
+            .filter(|(_, s)| *s >= 40.0)
+            .map(|(ck, _)| ck.to_string())
+            .collect()
     }
 }

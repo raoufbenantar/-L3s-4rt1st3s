@@ -476,6 +476,9 @@ if WEB.exists():
 
     @app.get("/{path:path}", include_in_schema=False)
     def spa(path: str):
+        if path == "api" or path.startswith("api/"):
+            # Unknown API route: JSON 404 like the Rust backend, never the SPA page.
+            raise HTTPException(404, "Not Found")
         f = (WEB / path).resolve()
         if path and f.is_file() and WEB in f.parents:
             return FileResponse(f)

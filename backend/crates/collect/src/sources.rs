@@ -68,13 +68,22 @@ impl Sources {
     /// Like [`Sources::load`] with the roots override given explicitly.
     pub fn load_with_env(path: &Path, roots_env: Option<&str>) -> Result<Self> {
         let mut cfg = if path.exists() {
-            let raw = std::fs::read(path).map_err(|source| CollectError::Io { path: path.to_path_buf(), source })?;
-            serde_yaml::from_slice(&raw).map_err(|source| CollectError::Yaml { path: path.to_path_buf(), source })?
+            let raw = std::fs::read(path).map_err(|source| CollectError::Io {
+                path: path.to_path_buf(),
+                source,
+            })?;
+            serde_yaml::from_slice(&raw).map_err(|source| CollectError::Yaml {
+                path: path.to_path_buf(),
+                source,
+            })?
         } else {
             Self::default()
         };
         if let Some(env) = roots_env.filter(|e| !e.is_empty()) {
-            cfg.roots = std::env::split_paths(env).filter(|p| !p.as_os_str().is_empty()).map(|p| p.to_string_lossy().into_owned()).collect();
+            cfg.roots = std::env::split_paths(env)
+                .filter(|p| !p.as_os_str().is_empty())
+                .map(|p| p.to_string_lossy().into_owned())
+                .collect();
         }
         Ok(cfg)
     }
@@ -140,7 +149,11 @@ impl Allowlist {
     pub fn set_enabled(&self, enabled: bool, by: &str) -> Result<SwitchState> {
         {
             let mut rt = self.runtime.lock().unwrap_or_else(|p| p.into_inner());
-            *rt = RuntimeSwitch { off: !enabled, by: by.to_string(), at: Local::now().format("%Y-%m-%dT%H:%M:%S").to_string() };
+            *rt = RuntimeSwitch {
+                off: !enabled,
+                by: by.to_string(),
+                at: Local::now().format("%Y-%m-%dT%H:%M:%S").to_string(),
+            };
         }
         self.state()
     }
@@ -175,10 +188,16 @@ impl Allowlist {
 /// `expanduser` + join to `base` + canonicalise (lexical normalisation when the path does not exist).
 pub(crate) fn resolve(base: &Path, raw: &str) -> PathBuf {
     let expanded = match (raw.strip_prefix('~'), std::env::var_os("HOME")) {
-        (Some(rest), Some(home)) if rest.is_empty() || rest.starts_with('/') => PathBuf::from(home).join(rest.trim_start_matches('/')),
+        (Some(rest), Some(home)) if rest.is_empty() || rest.starts_with('/') => {
+            PathBuf::from(home).join(rest.trim_start_matches('/'))
+        }
         _ => PathBuf::from(raw),
     };
-    let abs = if expanded.is_absolute() { expanded } else { base.join(expanded) };
+    let abs = if expanded.is_absolute() {
+        expanded
+    } else {
+        base.join(expanded)
+    };
     normalize_path(&abs)
 }
 
@@ -219,7 +238,10 @@ mod tests {
         let f = dir.join("sources.yaml");
         std::fs::write(&f, "enabled: false\nroots: [x]\nmax_depth: 2\n").unwrap();
         let cfg = Sources::load_with_env(&f, None).unwrap();
-        assert_eq!((cfg.enabled, cfg.roots.clone(), cfg.max_depth, cfg.max_files), (false, vec!["x".to_string()], 2, 500));
+        assert_eq!(
+            (cfg.enabled, cfg.roots.clone(), cfg.max_depth, cfg.max_files),
+            (false, vec!["x".to_string()], 2, 500)
+        );
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

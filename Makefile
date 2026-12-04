@@ -3,8 +3,9 @@ PY      ?= python3
 VENV    := .venv
 BIN     := $(VENV)/bin
 PORT    ?= 8000
+CARGO   ?= cargo
 
-.PHONY: help setup data train eval all-eval test web demo serve docker
+.PHONY: help setup data train eval all-eval test web demo serve docker rust-test rust-serve rust-demo docker-rust
 
 help:
 	@echo "make demo      install, build and start MatchPay on http://localhost:$(PORT)"
@@ -12,6 +13,9 @@ help:
 	@echo "make eval      re-run the held-out evaluation (writes eval/results.md)"
 	@echo "make all-eval  regenerate data, retrain on set A, evaluate on set B"
 	@echo "make docker    same demo, inside Docker"
+	@echo "make rust-demo build the web app and start the Rust backend"
+	@echo "make rust-test run the complete Rust workspace tests"
+	@echo "make docker-rust run the Rust backend + web app inside Docker"
 
 $(BIN)/python:
 	$(PY) -m venv $(VENV)
@@ -54,3 +58,16 @@ demo: setup web serve
 docker:
 	docker build -t matchpay .
 	docker run --rm -p $(PORT):8000 matchpay
+
+rust-test:
+	cd backend && $(CARGO) test --workspace
+
+rust-serve:
+	@echo "MatchPay Rust backend on http://localhost:$(PORT)  (Ctrl-C to stop)"
+	cd backend && MATCHPAY_ROOT=$(CURDIR) MATCHPAY_PORT=$(PORT) $(CARGO) run -p matchpay-server
+
+rust-demo: web rust-serve
+
+docker-rust:
+	docker build -f Dockerfile.rust -t matchpay-rust .
+	docker run --rm -p $(PORT):8000 matchpay-rust

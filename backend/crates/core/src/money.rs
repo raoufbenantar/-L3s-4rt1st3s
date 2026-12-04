@@ -28,7 +28,11 @@ fn decimal_to_centimes(s: &str) -> Option<i64> {
     if int_part.is_empty() && frac_part.is_empty() {
         return None;
     }
-    if !int_part.bytes().chain(frac_part.bytes()).all(|b| b.is_ascii_digit()) {
+    if !int_part
+        .bytes()
+        .chain(frac_part.bytes())
+        .all(|b| b.is_ascii_digit())
+    {
         return None;
     }
     let mut digits: i128 = 0;
@@ -40,7 +44,9 @@ fn decimal_to_centimes(s: &str) -> Option<i64> {
     let cents = if shift >= 0 {
         digits.checked_mul(10i128.checked_pow(u32::try_from(shift).ok()?)?)?
     } else {
-        let div = 10i128.checked_pow(u32::try_from(-shift).ok()?).unwrap_or(i128::MAX);
+        let div = 10i128
+            .checked_pow(u32::try_from(-shift).ok()?)
+            .unwrap_or(i128::MAX);
         let (q, r) = (digits / div, digits % div);
         let twice = r * 2;
         if twice > div || (twice == div && q % 2 == 1) {
@@ -92,7 +98,11 @@ pub fn da_to_centimes(da: f64) -> i64 {
     let x = da * 100.0;
     let floor = x.floor();
     let diff = x - floor;
-    let r = if diff > 0.5 || (diff == 0.5 && (floor as i64) % 2 != 0) { floor + 1.0 } else { floor };
+    let r = if diff > 0.5 || (diff == 0.5 && (floor as i64) % 2 != 0) {
+        floor + 1.0
+    } else {
+        floor
+    };
     r as i64
 }
 
@@ -103,7 +113,10 @@ mod tests {
     #[test]
     fn parses_like_python() {
         assert_eq!(parse_amount("1 245 000,00", ",", " ").unwrap(), 124_500_000);
-        assert_eq!(parse_amount("1\u{a0}245\u{a0}000,50", ",", "").unwrap(), 124_500_050);
+        assert_eq!(
+            parse_amount("1\u{a0}245\u{a0}000,50", ",", "").unwrap(),
+            124_500_050
+        );
         assert_eq!(parse_amount("1,245,000.75", ".", ",").unwrap(), 124_500_075);
         assert_eq!(parse_amount("-12.5", ".", "").unwrap(), -1250);
         assert_eq!(parse_amount("  ", ".", "").unwrap(), 0);

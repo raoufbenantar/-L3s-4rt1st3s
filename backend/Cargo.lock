@@ -634,6 +634,7 @@ name = "matchpay-automations"
 version = "0.2.0"
 dependencies = [
  "chrono",
+ "csv",
  "matchpay-collect",
  "matchpay-core",
  "matchpay-platform",
@@ -649,17 +650,25 @@ dependencies = [
 name = "matchpay-collect"
 version = "0.2.0"
 dependencies = [
+ "async-trait",
+ "axum",
  "calamine",
  "chrono",
  "csv",
  "encoding_rs",
  "hex",
  "matchpay-core",
+ "matchpay-inference",
+ "matchpay-ontology",
+ "once_cell",
+ "regex",
+ "rusqlite",
  "serde",
  "serde_json",
  "serde_yaml",
  "sha2",
  "thiserror",
+ "tokio",
  "walkdir",
 ]
 
@@ -680,15 +689,87 @@ dependencies = [
 ]
 
 [[package]]
+name = "matchpay-gate"
+version = "0.2.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "csv",
+ "hex",
+ "matchpay-collect",
+ "matchpay-core",
+ "matchpay-inference",
+ "matchpay-ontology",
+ "matchpay-platform",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "serde_yaml",
+ "sha2",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "matchpay-inference"
+version = "0.2.0"
+dependencies = [
+ "axum",
+ "hex",
+ "httparse",
+ "matchpay-core",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "matchpay-ontology"
+version = "0.2.0"
+dependencies = [
+ "matchpay-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "matchpay-platform"
 version = "0.2.0"
 dependencies = [
  "chrono",
+ "hex",
  "matchpay-core",
  "rusqlite",
  "serde",
  "serde_json",
+ "sha2",
  "thiserror",
+]
+
+[[package]]
+name = "matchpay-process-agent"
+version = "0.2.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "hex",
+ "matchpay-automations",
+ "matchpay-collect",
+ "matchpay-core",
+ "matchpay-inference",
+ "matchpay-ontology",
+ "matchpay-platform",
+ "serde",
+ "serde_json",
+ "serde_yaml",
+ "sha2",
+ "thiserror",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
@@ -698,15 +779,24 @@ dependencies = [
  "anyhow",
  "axum",
  "chrono",
+ "futures-util",
  "hex",
+ "http-body-util",
  "matchpay-automations",
  "matchpay-collect",
  "matchpay-core",
+ "matchpay-gate",
+ "matchpay-inference",
+ "matchpay-ontology",
  "matchpay-platform",
+ "matchpay-process-agent",
  "serde",
  "serde_json",
+ "serde_yaml",
  "sha2",
+ "thiserror",
  "tokio",
+ "tower",
  "tower-http",
  "tracing",
  "tracing-subscriber",

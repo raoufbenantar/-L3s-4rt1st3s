@@ -27,10 +27,16 @@ CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at T
 ";
 
 /// Tables rebuilt by [`Store::reset`] (the audit log is never cleared).
-const RESETTABLE: [&str; 5] = ["dim_customer", "fact_invoice", "fact_bank_line", "fact_payment_match", "meta_lineage"];
+const RESETTABLE: [&str; 5] = [
+    "dim_customer",
+    "fact_invoice",
+    "fact_bank_line",
+    "fact_payment_match",
+    "meta_lineage",
+];
 
 /// Local wall-clock timestamp, like Python `time.strftime("%Y-%m-%dT%H:%M:%S")`.
-fn now() -> String {
+pub(crate) fn now() -> String {
     chrono::Local::now().format("%Y-%m-%dT%H:%M:%S").to_string()
 }
 
@@ -42,17 +48,37 @@ fn enum_str<T: serde::Serialize>(v: &T) -> Option<String> {
     }
 }
 
+/// Lineage metadata for one import batch.
+pub struct LineageInput<'a> {
+    /// Import batch identifier.
+    pub batch: &'a str,
+    /// Imported record kind.
+    pub kind: &'a str,
+    /// Source file or connector.
+    pub source: &'a str,
+    /// Source content hash.
+    pub file_hash: &'a str,
+    /// Bank profile used for parsing.
+    pub profile: &'a str,
+    /// Number of imported records.
+    pub records: i64,
+    /// Import quality checks.
+    pub checks: &'a Value,
+}
+
 /// SQLite-backed store. Wrap in a `Mutex` to share between request handlers.
 pub struct Store {
-    db: Connection,
+    pub(crate) db: Connection,
 }
 
 impl Store {
     /// Open (creating directories and tables as needed) the database at `path`.
     pub fn open(path: &Path) -> Result<Self> {
         if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
-            std::fs::create_dir_all(parent)
-                .map_err(|source| PlatformError::Io { path: parent.to_path_buf(), source })?;
+            std::fs::create_dir_all(parent).map_err(|source| PlatformError::Io {
+                path: parent.to_path_buf(),
+                source,
+            })?;
         }
         Self::init(Connection::open(path)?)
     }
@@ -63,7 +89,10 @@ impl Store {
     }
 
     fn init(db: Connection) -> Result<Self> {
+        // WAL lets BI tools read while the server writes; in-memory databases ignore it.
+        db.query_row("PRAGMA journal_mode=WAL", [], |_| Ok(()))?;
         db.execute_batch(SCHEMA)?;
+        db.execute_batch(crate::enterprise::SCHEMA)?;
         Ok(Self { db })
     }
 
@@ -76,18 +105,33 @@ impl Store {
     }
 
     /// Upsert customers and invoices.
-    pub fn save_master(&mut self, customers: &[DimCustomer], invoices: &[FactInvoice]) -> Result<()> {
+    pub fn save_master(
+        &mut self,
+        customers: &[DimCustomer],
+        invoices: &[FactInvoice],
+    ) -> Result<()> {
         let tx = self.db.transaction()?;
         {
             let mut c = tx.prepare("INSERT OR REPLACE INTO dim_customer VALUES (?,?,?,?,?)")?;
             for x in customers {
-                c.execute(params![x.customer_key, x.name, x.aliases.join("|"), x.r#ref, x.segment])?;
+                c.execute(params![
+                    x.customer_key,
+                    x.name,
+                    x.aliases.join("|"),
+                    x.r#ref,
+                    x.segment
+                ])?;
             }
             let mut i = tx.prepare("INSERT OR REPLACE INTO fact_invoice VALUES (?,?,?,?,?,?,?)")?;
             for x in invoices {
                 i.execute(params![
-                    x.invoice_no, x.customer_key, x.date.format("%Y-%m-%d").to_string(),
-                    x.due_date.format("%Y-%m-%d").to_string(), x.amount, x.residual, x.status
+                    x.invoice_no,
+                    x.customer_key,
+                    x.date.format("%Y-%m-%d").to_string(),
+                    x.due_date.format("%Y-%m-%d").to_string(),
+                    x.amount,
+                    x.residual,
+                    x.status
                 ])?;
             }
         }
@@ -98,11 +142,23 @@ impl Store {
     pub fn save_lines(&mut self, lines: &[FactBankLine], batch: &str) -> Result<()> {
         let tx = self.db.transaction()?;
         {
-            let mut s = tx.prepare("INSERT OR REPLACE INTO fact_bank_line VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")?;
+            let mut s = tx.prepare(
+                "INSERT OR REPLACE INTO fact_bank_line VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            )?;
             for l in lines {
                 s.execute(params![
-                    l.line_id, l.date.format("%Y-%m-%d").to_string(), l.amount, l.bank, l.label_raw, l.label_clean,
-                    enum_str(&l.line_type), l.reference, l.cheque_no, l.source_file, l.position + 2, batch,
+                    l.line_id,
+                    l.date.format("%Y-%m-%d").to_string(),
+                    l.amount,
+                    l.bank,
+                    l.label_raw,
+                    l.label_clean,
+                    enum_str(&l.line_type),
+                    l.reference,
+                    l.cheque_no,
+                    l.source_file,
+                    l.position + 2,
+                    batch,
                     l.quality_score
                 ])?;
             }
@@ -114,15 +170,28 @@ impl Store {
     pub fn save_matches(&mut self, matches: &[FactPaymentMatch]) -> Result<()> {
         let tx = self.db.transaction()?;
         {
-            let mut s = tx.prepare("INSERT OR REPLACE INTO fact_payment_match VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")?;
+            let mut s = tx.prepare(
+                "INSERT OR REPLACE INTO fact_payment_match VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            )?;
             for m in matches {
-                let allocations: Vec<(&str, i64)> =
-                    m.allocations.iter().map(|a| (a.invoice_no.as_str(), a.amount)).collect();
+                let allocations: Vec<(&str, i64)> = m
+                    .allocations
+                    .iter()
+                    .map(|a| (a.invoice_no.as_str(), a.amount))
+                    .collect();
                 let approved_at = (!m.approved_by.is_empty()).then(now);
                 s.execute(params![
-                    m.line_id, m.customer_key, py_json(&serde_json::to_value(&allocations)?),
-                    m.method.as_ref().and_then(enum_str), m.confidence, enum_str(&m.band), m.status, m.approved_by,
-                    approved_at, m.config_version, py_json(&serde_json::to_value(&m.reasons)?),
+                    m.line_id,
+                    m.customer_key,
+                    py_json(&serde_json::to_value(&allocations)?),
+                    m.method.as_ref().and_then(enum_str),
+                    m.confidence,
+                    enum_str(&m.band),
+                    m.status,
+                    m.approved_by,
+                    approved_at,
+                    m.config_version,
+                    py_json(&serde_json::to_value(&m.reasons)?),
                     py_json(&serde_json::to_value(&m.flags)?)
                 ])?;
             }
@@ -131,19 +200,19 @@ impl Store {
     }
 
     /// Record the lineage of an import batch.
-    pub fn lineage(
-        &self,
-        batch: &str,
-        kind: &str,
-        source: &str,
-        file_hash: &str,
-        profile: &str,
-        records: i64,
-        checks: &Value,
-    ) -> Result<()> {
+    pub fn lineage(&self, input: LineageInput<'_>) -> Result<()> {
         self.db.execute(
             "INSERT OR REPLACE INTO meta_lineage VALUES (?,?,?,?,?,?,?,?)",
-            params![batch, kind, source, file_hash, profile, records, now(), py_json(checks)],
+            params![
+                input.batch,
+                input.kind,
+                input.source,
+                input.file_hash,
+                input.profile,
+                input.records,
+                now(),
+                py_json(input.checks)
+            ],
         )?;
         Ok(())
     }
@@ -159,15 +228,28 @@ impl Store {
 
     /// The `n` most recent audit entries, newest first.
     pub fn audit_tail(&self, n: i64) -> Result<Vec<AuditEntry>> {
-        let mut s = self.db.prepare("SELECT at, actor, action, object, detail FROM audit_log ORDER BY id DESC LIMIT ?")?;
+        let mut s = self.db.prepare(
+            "SELECT at, actor, action, object, detail FROM audit_log ORDER BY id DESC LIMIT ?",
+        )?;
         let rows = s.query_map([n], |r| {
-            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, String>(3)?,
-                r.get::<_, String>(4)?))
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)?,
+                r.get::<_, String>(4)?,
+            ))
         })?;
         let mut out = Vec::new();
         for row in rows {
             let (at, actor, action, object, detail) = row?;
-            out.push(AuditEntry { at, actor, action, object, detail: serde_json::from_str(&detail)? });
+            out.push(AuditEntry {
+                at,
+                actor,
+                action,
+                object,
+                detail: serde_json::from_str(&detail)?,
+            });
         }
         Ok(out)
     }
@@ -178,14 +260,29 @@ impl Store {
             "SELECT import_batch, kind, source, file_hash, profile, records, imported_at, checks FROM meta_lineage ORDER BY imported_at",
         )?;
         let rows = s.query_map([], |r| {
-            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, String>(3)?,
-                r.get::<_, String>(4)?, r.get::<_, i64>(5)?, r.get::<_, String>(6)?, r.get::<_, String>(7)?))
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)?,
+                r.get::<_, String>(4)?,
+                r.get::<_, i64>(5)?,
+                r.get::<_, String>(6)?,
+                r.get::<_, String>(7)?,
+            ))
         })?;
         let mut out = Vec::new();
         for row in rows {
             let (batch, kind, source, file_hash, profile, records, imported_at, checks) = row?;
             out.push(LineageRow {
-                batch, kind, source, file_hash, profile, records, imported_at, checks: serde_json::from_str(&checks)?,
+                batch,
+                kind,
+                source,
+                file_hash,
+                profile,
+                records,
+                imported_at,
+                checks: serde_json::from_str(&checks)?,
             });
         }
         Ok(out)
@@ -193,15 +290,20 @@ impl Store {
 
     /// Row count of a store table (tests, diagnostics). Unknown tables are an error.
     pub fn count(&self, table: &str) -> Result<i64> {
-        if !RESETTABLE.contains(&table) && table != "audit_log" {
+        if !RESETTABLE.contains(&table)
+            && table != "audit_log"
+            && !crate::enterprise::TABLES.contains(&table)
+        {
             return Err(PlatformError::UnknownTable(table.to_owned()));
         }
-        Ok(self.db.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r.get(0))?)
+        Ok(self
+            .db
+            .query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r.get(0))?)
     }
 }
 
 /// JSON text the way Python's `json.dumps` writes it (`", "` and `": "` separators, non-ASCII kept).
-fn py_json(v: &Value) -> String {
+pub(crate) fn py_json(v: &Value) -> String {
     let mut out = String::new();
     write_py(v, &mut out);
     out

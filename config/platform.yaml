@@ -1,0 +1,56 @@
+# Enterprise platform settings (Rust backend only). Separate from company_demo.yaml so the
+# config_version hash stamped on every Bank Match proposal is unchanged.
+# Bank Match NEVER calls System 1 or System 2: it keeps the local CPU model (models/bank_match.json).
+inference:
+  system1:
+    enabled: false                    # LAN typed-decision service (/v1/systemone); off = deterministic rules
+    url: "http://127.0.0.1:8002"
+    timeout_ms: 3000
+    max_concurrency: 16
+    batch_window_ms: 25
+    max_batch: 32
+    cache_entries: 4096
+  system2:
+    enabled: false                    # LAN Qwen3-30B-A3B-Thinking, OpenAI-compatible (vLLM/SGLang)
+    url: "http://127.0.0.1:8001"
+    model: "Qwen/Qwen3-30B-A3B-Thinking-2507"
+    timeout_ms: 300000
+    max_tokens: 8192
+    temperature: 0.6
+    top_p: 0.95
+    top_k: 20
+  routing:
+    accept: 0.85                      # p >= accept -> commit directly
+    escalate: 0.50                    # escalate <= p < accept -> ai_jobs (System 2); below -> human review
+  breaker:
+    failures: 3                       # consecutive failures before the breaker opens
+    cooldown_ms: 30000
+gate:
+  # Host ports the probe may touch (connect only, nothing sent). Never scans other hosts.
+  hosts: ["127.0.0.1"]
+  ports:
+    odoo: 8069
+    postgres: 5432
+    mssql: 1433
+    smb: 445
+  connect_timeout_ms: 300
+  header_bytes: 2048
+  header_rows: 10
+  sample_rows: 30
+  # Folders of application logs to tail once approved (must also sit inside sources.yaml roots).
+  log_globs: [".log", ".jsonl"]
+  poll_interval_ms: 30000             # approved connectors poll their source this often
+staging:
+  envelope_ttl_days: 30
+process_agent:
+  window_minutes: 15
+  min_runs_per_month: 10
+  lookback_days: 90
+  shadow_days: 14
+telemetry:
+  enabled: false                      # opt-in only; needs a consent record per host
+  app_allowlist: ["odoo", "excel", "libreoffice-calc", "sage", "matchpay"]
+paths:
+  generated_profiles: data/generated/profiles
+  generated_processes: data/generated/processes
+  manifest_key: data/generated/manifest.key

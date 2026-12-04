@@ -55,13 +55,27 @@ pub enum CollectError {
     /// An approved path is outside the allowlisted folders.
     #[error("file outside the allowed folders")]
     OutsideAllowedFolders,
+    /// A connector target is misconfigured or unreachable.
+    #[error("connector error: {0}")]
+    Connector(String),
+    /// A read-only SQLite source failed.
+    #[error("sqlite source error: {0}")]
+    Sqlite(#[from] rusqlite::Error),
+    /// A network source (ERP API) failed.
+    #[error("network source error: {0}")]
+    Network(#[from] matchpay_inference::InferenceError),
     /// Money parsing error from `matchpay-core`.
     #[error(transparent)]
     Core(#[from] matchpay_core::CoreError),
 }
 
 fn format_problems(problems: &[String]) -> String {
-    let head = problems.iter().take(5).cloned().collect::<Vec<_>>().join("; ");
+    let head = problems
+        .iter()
+        .take(5)
+        .cloned()
+        .collect::<Vec<_>>()
+        .join("; ");
     match problems.len().checked_sub(5) {
         Some(more) if more > 0 => format!("{head} (+{more} more)"),
         _ => head,

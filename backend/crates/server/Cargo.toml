@@ -13,6 +13,12 @@ matchpay-core.workspace = true
 matchpay-collect.workspace = true
 matchpay-platform.workspace = true
 matchpay-automations.workspace = true
+matchpay-inference.workspace = true
+matchpay-ontology.workspace = true
+matchpay-gate.workspace = true
+matchpay-process-agent.workspace = true
+serde_yaml.workspace = true
+futures-util = { version = "=0.3.34", default-features = false }
 serde.workspace = true
 serde_json.workspace = true
 anyhow.workspace = true
@@ -20,7 +26,12 @@ chrono.workspace = true
 sha2.workspace = true
 hex.workspace = true
 axum.workspace = true
-tokio.workspace = true
+tokio = { workspace = true, features = ["sync", "time"] }
 tower-http.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tower = { version = "=0.4.13", features = ["util"] }
+http-body-util = "=0.1.5"

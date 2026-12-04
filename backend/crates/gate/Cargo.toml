@@ -1,0 +1,27 @@
+[package]
+name = "matchpay-gate"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+matchpay-core.workspace = true
+matchpay-collect.workspace = true
+matchpay-platform.workspace = true
+matchpay-inference.workspace = true
+matchpay-ontology.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+thiserror.workspace = true
+chrono.workspace = true
+sha2.workspace = true
+hex.workspace = true
+csv.workspace = true
+tracing.workspace = true
+tokio = { workspace = true, features = ["time", "sync", "net"] }
+
+[dev-dependencies]
+axum.workspace = true
+rusqlite.workspace = true
+tokio = { workspace = true, features = ["time", "sync", "net", "rt-multi-thread", "macros"] }

@@ -52,18 +52,32 @@ fn read_truth(path: &Path) -> Result<HashMap<i64, Truth>> {
     let mut reader = csv::Reader::from_reader(raw.as_slice());
     let headers = reader.headers().map_err(|e| bad(e.to_string()))?.clone();
     let col = |rec: &csv::StringRecord, name: &str| -> Result<String> {
-        let i = headers.iter().position(|h| h == name).ok_or_else(|| bad(format!("missing column '{name}'")))?;
+        let i = headers
+            .iter()
+            .position(|h| h == name)
+            .ok_or_else(|| bad(format!("missing column '{name}'")))?;
         Ok(rec.get(i).unwrap_or("").to_string())
     };
     let mut out = HashMap::new();
     for rec in reader.records() {
         let rec = rec.map_err(|e| bad(e.to_string()))?;
-        let position: i64 = col(&rec, "position")?.trim().parse().map_err(|_| bad("bad position".into()))?;
+        let position: i64 = col(&rec, "position")?
+            .trim()
+            .parse()
+            .map_err(|_| bad("bad position".into()))?;
         let allocations = pipe_list(&col(&rec, "allocations")?)
             .into_iter()
-            .map(|x| x.trim().parse::<f64>().map(da_to_centimes).map_err(|_| bad(format!("bad allocation '{x}'"))))
+            .map(|x| {
+                x.trim()
+                    .parse::<f64>()
+                    .map(da_to_centimes)
+                    .map_err(|_| bad(format!("bad allocation '{x}'")))
+            })
             .collect::<Result<Vec<_>>>()?;
-        let invoices = pipe_list(&col(&rec, "invoice_nos")?).into_iter().map(str::to_owned).collect();
+        let invoices = pipe_list(&col(&rec, "invoice_nos")?)
+            .into_iter()
+            .map(str::to_owned)
+            .collect();
         out.insert(
             position,
             Truth {
@@ -89,7 +103,9 @@ pub fn load_dataset(root: &Path, name: &str) -> Result<Dataset> {
     let mut by_pos = read_truth(&dir.join("truth.csv"))?;
     let mut truth = HashMap::new();
     for l in &stmt.lines {
-        let t = by_pos.remove(&l.position).ok_or_else(|| CollectError::invalid(format!("truth.csv: no row for position {}", l.position)))?;
+        let t = by_pos.remove(&l.position).ok_or_else(|| {
+            CollectError::invalid(format!("truth.csv: no row for position {}", l.position))
+        })?;
         truth.insert(l.line_id.clone(), t);
     }
     Ok(Dataset {

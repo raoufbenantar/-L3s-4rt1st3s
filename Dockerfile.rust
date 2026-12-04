@@ -1,0 +1,34 @@
+# Stage 1: build the SvelteKit single-page app
+FROM node:22.22-slim AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ ./
+RUN npm run build
+
+# Stage 2: compile the complete Rust backend (SQLite is bundled).
+FROM rust:1.75-slim-bookworm AS backend
+WORKDIR /src/backend
+COPY backend/Cargo.toml backend/Cargo.lock ./
+COPY backend/crates/ crates/
+RUN cargo build --release -p matchpay-server
+
+# Stage 3: local runtime. No outbound service is required.
+FROM debian:bookworm-slim
+WORKDIR /app
+ENV MATCHPAY_ROOT=/app \
+    MATCHPAY_DB=/app/data/matchpay.db \
+    MATCHPAY_HOST=0.0.0.0 \
+    MATCHPAY_PORT=8000
+COPY config/ config/
+COPY models/bank_match.json models/bank_match.json
+COPY eval/results.json eval/results.json
+COPY data/demo/ data/demo/
+COPY data/demo2/ data/demo2/
+COPY data/inbox/ data/inbox/
+COPY --from=web /web/build web/build
+COPY --from=backend /src/backend/target/release/matchpay /usr/local/bin/matchpay
+RUN useradd -m matchpay && chown -R matchpay /app
+USER matchpay
+EXPOSE 8000
+CMD ["matchpay"]

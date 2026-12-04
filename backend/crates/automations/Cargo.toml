@@ -14,6 +14,7 @@ thiserror.workspace = true
 chrono.workspace = true
 regex.workspace = true
 once_cell.workspace = true
+csv.workspace = true
 
 [dev-dependencies]
 matchpay-collect.workspace = true

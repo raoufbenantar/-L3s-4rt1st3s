@@ -40,8 +40,8 @@ struct Lr {
 impl Lr {
     fn decision(&self, x: &FeatureVec) -> f64 {
         let mut z = 0.0;
-        for i in 0..x.len() {
-            z += self.coef[i] * (x[i] - self.mean[i]) / self.scale[i];
+        for (i, value) in x.iter().enumerate() {
+            z += self.coef[i] * (*value - self.mean[i]) / self.scale[i];
         }
         z + self.intercept
     }
@@ -95,7 +95,10 @@ pub struct MatchModel {
 impl MatchModel {
     /// Load `models/bank_match.json`.
     pub fn load(path: &Path) -> Result<Self, ModelError> {
-        let bytes = std::fs::read(path).map_err(|source| ModelError::Io { path: path.display().to_string(), source })?;
+        let bytes = std::fs::read(path).map_err(|source| ModelError::Io {
+            path: path.display().to_string(),
+            source,
+        })?;
         Self::from_json(&bytes)
     }
 
@@ -103,14 +106,25 @@ impl MatchModel {
     pub fn from_json(bytes: &[u8]) -> Result<Self, ModelError> {
         let raw: Raw = serde_json::from_slice(bytes)?;
         if raw.features.iter().map(String::as_str).ne(FEATURES) {
-            return Err(ModelError::Mismatch("feature list differs from the engine's".into()));
+            return Err(ModelError::Mismatch(
+                "feature list differs from the engine's".into(),
+            ));
         }
         let n = FEATURES.len();
         let sized = |l: &Lr| l.mean.len() == n && l.scale.len() == n && l.coef.len() == n;
-        if raw.folds.is_empty() || !raw.folds.iter().all(|f| sized(&f.lr)) || !sized(&raw.explainer) {
-            return Err(ModelError::Mismatch("weight vectors do not have 18 entries".into()));
+        if raw.folds.is_empty() || !raw.folds.iter().all(|f| sized(&f.lr)) || !sized(&raw.explainer)
+        {
+            return Err(ModelError::Mismatch(
+                "weight vectors do not have 18 entries".into(),
+            ));
         }
-        Ok(MatchModel { folds: raw.folds, explainer: raw.explainer, theta: raw.theta, margin: raw.margin, meta: raw.meta })
+        Ok(MatchModel {
+            folds: raw.folds,
+            explainer: raw.explainer,
+            theta: raw.theta,
+            margin: raw.margin,
+            meta: raw.meta,
+        })
     }
 
     /// Calibrated probability that this pair is the right customer.
@@ -125,13 +139,25 @@ impl MatchModel {
     /// The `top` strongest feature contributions (largest absolute effect first).
     pub fn explain(&self, x: &FeatureVec, top: usize) -> Vec<Evidence> {
         let e = &self.explainer;
-        let contrib: Vec<f64> = (0..x.len()).map(|i| (x[i] - e.mean[i]) / e.scale[i] * e.coef[i]).collect();
+        let contrib: Vec<f64> = (0..x.len())
+            .map(|i| (x[i] - e.mean[i]) / e.scale[i] * e.coef[i])
+            .collect();
         let mut order: Vec<usize> = (0..x.len()).collect();
-        order.sort_by(|&a, &b| contrib[b].abs().partial_cmp(&contrib[a].abs()).unwrap_or(std::cmp::Ordering::Equal));
+        order.sort_by(|&a, &b| {
+            contrib[b]
+                .abs()
+                .partial_cmp(&contrib[a].abs())
+                .unwrap_or(std::cmp::Ordering::Equal)
+        });
         order
             .into_iter()
             .take(top)
-            .map(|i| Evidence { feature: FEATURES[i], label: describe(FEATURES[i], x[i]), value: round_dp(x[i], 3), effect: round_dp(contrib[i], 3) })
+            .map(|i| Evidence {
+                feature: FEATURES[i],
+                label: describe(FEATURES[i], x[i]),
+                value: round_dp(x[i], 3),
+                effect: round_dp(contrib[i], 3),
+            })
             .collect()
     }
 }
@@ -153,14 +179,35 @@ fn round_half_even(x: f64) -> i64 {
 
 fn binary_text(feature: &str) -> Option<(&'static str, &'static str)> {
     Some(match feature {
-        "exact_key" => ("tous les mots du nom sont dans le libellé", "le nom complet n'apparaît pas"),
+        "exact_key" => (
+            "tous les mots du nom sont dans le libellé",
+            "le nom complet n'apparaît pas",
+        ),
         "arabic_label" => ("libellé en écriture arabe", "libellé en écriture latine"),
-        "alias_best" => ("reconnu via un alias / nom commercial", "reconnu via le nom légal"),
-        "is_top_tsr" => ("meilleur nom parmi les candidats", "un autre nom ressemble davantage"),
-        "amt_single" => ("une facture ouverte a exactement ce montant", "aucune facture seule à ce montant"),
-        "amt_combo" => ("plusieurs factures ouvertes font exactement ce montant", "pas de combinaison exacte"),
-        "amt_partial" => ("le montant correspond à un paiement partiel", "pas de lecture en paiement partiel"),
-        "amt_none" => ("le montant ne correspond à aucune facture ouverte", "le montant correspond aux factures ouvertes"),
+        "alias_best" => (
+            "reconnu via un alias / nom commercial",
+            "reconnu via le nom légal",
+        ),
+        "is_top_tsr" => (
+            "meilleur nom parmi les candidats",
+            "un autre nom ressemble davantage",
+        ),
+        "amt_single" => (
+            "une facture ouverte a exactement ce montant",
+            "aucune facture seule à ce montant",
+        ),
+        "amt_combo" => (
+            "plusieurs factures ouvertes font exactement ce montant",
+            "pas de combinaison exacte",
+        ),
+        "amt_partial" => (
+            "le montant correspond à un paiement partiel",
+            "pas de lecture en paiement partiel",
+        ),
+        "amt_none" => (
+            "le montant ne correspond à aucune facture ouverte",
+            "le montant correspond aux factures ouvertes",
+        ),
         _ => return None,
     })
 }

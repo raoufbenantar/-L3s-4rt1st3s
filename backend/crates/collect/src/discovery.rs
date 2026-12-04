@@ -23,8 +23,18 @@ use crate::error::{CollectError, Result};
 use crate::excel::{xlsx_to_csv_bytes, Source};
 use crate::sources::{normalize_path, Allowlist, Sources};
 
-const SKIP_DIRS: [&str; 10] =
-    [".git", "node_modules", ".venv", "venv", "__pycache__", "AppData", "Library", ".cache", "build", "dist"];
+const SKIP_DIRS: [&str; 10] = [
+    ".git",
+    "node_modules",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "AppData",
+    "Library",
+    ".cache",
+    "build",
+    "dist",
+];
 
 /// A file found by a scan, with its proposed classification.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -95,14 +105,20 @@ impl Discovery {
         let cfg = self.allowlist.sources()?;
         let roots: Vec<String> = roots.map_or_else(|| cfg.roots.clone(), <[String]>::to_vec);
         let started = Instant::now();
-        let mut walker = Walker { cfg: &cfg, scanned: 0, out: Vec::new() };
+        let mut walker = Walker {
+            cfg: &cfg,
+            scanned: 0,
+            out: Vec::new(),
+        };
         for r in &roots {
             let base = self.allowlist.resolve_root(r);
             if base.is_dir() {
                 walker.walk(&base, &base, 0);
             }
         }
-        let Walker { scanned, mut out, .. } = walker;
+        let Walker {
+            scanned, mut out, ..
+        } = walker;
         out.sort_by(|a, b| {
             b.confidence
                 .partial_cmp(&a.confidence)
@@ -112,7 +128,15 @@ impl Discovery {
         });
         let proposal = proposal(&out);
         Ok(Scan {
-            roots: roots.iter().map(|r| self.allowlist.resolve_root(r).to_string_lossy().into_owned()).collect(),
+            roots: roots
+                .iter()
+                .map(|r| {
+                    self.allowlist
+                        .resolve_root(r)
+                        .to_string_lossy()
+                        .into_owned()
+                })
+                .collect(),
             scanned,
             seconds: (started.elapsed().as_secs_f64() * 1000.0).round() / 1000.0,
             candidates: out,
@@ -126,7 +150,12 @@ impl Discovery {
         self.allowlist.guard()?;
         let p = normalize_path(&std::env::current_dir().unwrap_or_default().join(path));
         let cfg = self.allowlist.sources()?;
-        if !cfg.roots.iter().map(|r| self.allowlist.resolve_root(r)).any(|a| p.starts_with(&a)) {
+        if !cfg
+            .roots
+            .iter()
+            .map(|r| self.allowlist.resolve_root(r))
+            .any(|a| p.starts_with(a))
+        {
             return Err(CollectError::OutsideAllowedFolders);
         }
         if matches!(extension(&p).as_str(), ".xlsx" | ".xlsm") {
@@ -154,7 +183,10 @@ fn proposal(candidates: &[Candidate]) -> BTreeMap<String, String> {
         let mut pick: Option<&Candidate> = None;
         for c in candidates.iter().filter(|c| c.kind == kind && c.ingestible) {
             let better = pick.map_or(true, |p| {
-                c.confidence.partial_cmp(&p.confidence).unwrap_or(std::cmp::Ordering::Equal).then_with(|| c.modified.cmp(&p.modified))
+                c.confidence
+                    .partial_cmp(&p.confidence)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+                    .then_with(|| c.modified.cmp(&p.modified))
                     == std::cmp::Ordering::Greater
             });
             if better {
@@ -196,7 +228,10 @@ impl Walker<'_> {
             return;
         }
         for d in dirs {
-            let name = d.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            let name = d
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default();
             let is_link = fs::symlink_metadata(&d).map_or(true, |m| m.file_type().is_symlink());
             let skipped = name.starts_with('.') || SKIP_DIRS.contains(&name.as_str());
             if !skipped && !is_link {
@@ -206,7 +241,10 @@ impl Walker<'_> {
     }
 
     fn visit_file(&mut self, base: &Path, dir: &Path, path: &Path) {
-        let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
         if name.starts_with('.') || self.scanned >= self.cfg.max_files {
             return;
         }
@@ -222,14 +260,25 @@ impl Walker<'_> {
         let cl = classify(path);
         let modified = meta
             .modified()
-            .map(|t| DateTime::<Local>::from(t).format("%Y-%m-%d %H:%M").to_string())
+            .map(|t| {
+                DateTime::<Local>::from(t)
+                    .format("%Y-%m-%d %H:%M")
+                    .to_string()
+            })
             .unwrap_or_default();
-        let folder = dir.strip_prefix(base).map(|r| r.to_string_lossy().into_owned()).unwrap_or_default();
+        let folder = dir
+            .strip_prefix(base)
+            .map(|r| r.to_string_lossy().into_owned())
+            .unwrap_or_default();
         self.out.push(Candidate {
             id: hex::encode(Sha256::digest(path.to_string_lossy().as_bytes()))[..12].to_string(),
             path: path.to_string_lossy().into_owned(),
             name,
-            folder: if folder.is_empty() { ".".to_string() } else { folder },
+            folder: if folder.is_empty() {
+                ".".to_string()
+            } else {
+                folder
+            },
             ext,
             size: meta.len(),
             modified,
@@ -266,13 +315,25 @@ mod tests {
         let t = TempDir::new(tag);
         fs::create_dir_all(t.0.join("inbox/sub/.hidden")).unwrap();
         fs::create_dir_all(t.0.join("outside")).unwrap();
-        fs::write(t.0.join("inbox/stmt.csv"), "date,label,amount,reference\n2026-01-01,x,1,r\n").unwrap();
-        fs::write(t.0.join("inbox/sub/clients.csv"), "customer_key,name,aliases\nC1,A,\n").unwrap();
+        fs::write(
+            t.0.join("inbox/stmt.csv"),
+            "date,label,amount,reference\n2026-01-01,x,1,r\n",
+        )
+        .unwrap();
+        fs::write(
+            t.0.join("inbox/sub/clients.csv"),
+            "customer_key,name,aliases\nC1,A,\n",
+        )
+        .unwrap();
         fs::write(t.0.join("inbox/sub/.hidden/secret.csv"), "a,b\n").unwrap();
         fs::write(t.0.join("inbox/sub/notes.docx"), "x").unwrap();
         fs::write(t.0.join("inbox/.dot.csv"), "a").unwrap();
         fs::write(t.0.join("outside/private.csv"), "a,b\n").unwrap();
-        fs::write(t.0.join("sources.yaml"), format!("enabled: {enabled}\nroots: [inbox]\n")).unwrap();
+        fs::write(
+            t.0.join("sources.yaml"),
+            format!("enabled: {enabled}\nroots: [inbox]\n"),
+        )
+        .unwrap();
         let d = Discovery::new(Allowlist::new(&t.0, t.0.join("sources.yaml")).with_roots_env(None));
         (t, d)
     }
@@ -281,10 +342,23 @@ mod tests {
     fn scans_allowlist_and_proposes() {
         let (_t, d) = setup("scan", true);
         let scan = d.discover(None).unwrap();
-        let names: Vec<_> = scan.candidates.iter().map(|c| (c.name.as_str(), c.kind, c.folder.as_str())).collect();
-        assert_eq!(names, [("stmt.csv", Kind::BankStatement, "."), ("clients.csv", Kind::Customers, "sub")]);
+        let names: Vec<_> = scan
+            .candidates
+            .iter()
+            .map(|c| (c.name.as_str(), c.kind, c.folder.as_str()))
+            .collect();
+        assert_eq!(
+            names,
+            [
+                ("stmt.csv", Kind::BankStatement, "."),
+                ("clients.csv", Kind::Customers, "sub")
+            ]
+        );
         assert_eq!(scan.scanned, 2);
-        assert_eq!(scan.proposal.get("bank_statement"), Some(&scan.candidates[0].id));
+        assert_eq!(
+            scan.proposal.get("bank_statement"),
+            Some(&scan.candidates[0].id)
+        );
         assert_eq!(scan.proposal.get("customers"), Some(&scan.candidates[1].id));
         assert!(!scan.proposal.contains_key("invoices"));
         assert_eq!(scan.candidates[0].profile, "generic_csv");
@@ -294,11 +368,20 @@ mod tests {
     fn read_approved_checks_allowlist() {
         let (t, d) = setup("read", true);
         let ok = t.0.join("inbox/stmt.csv");
-        assert!(d.read_approved(ok.to_str().unwrap()).unwrap().starts_with(b"date,label"));
+        assert!(d
+            .read_approved(ok.to_str().unwrap())
+            .unwrap()
+            .starts_with(b"date,label"));
         let out = t.0.join("outside/private.csv");
-        assert!(matches!(d.read_approved(out.to_str().unwrap()), Err(CollectError::OutsideAllowedFolders)));
+        assert!(matches!(
+            d.read_approved(out.to_str().unwrap()),
+            Err(CollectError::OutsideAllowedFolders)
+        ));
         let sneaky = t.0.join("inbox/../outside/private.csv");
-        assert!(matches!(d.read_approved(sneaky.to_str().unwrap()), Err(CollectError::OutsideAllowedFolders)));
+        assert!(matches!(
+            d.read_approved(sneaky.to_str().unwrap()),
+            Err(CollectError::OutsideAllowedFolders)
+        ));
     }
 
     #[test]
@@ -306,7 +389,10 @@ mod tests {
         let (t, d) = setup("kill", true);
         d.allowlist().set_enabled(false, "admin").unwrap();
         assert!(matches!(d.discover(None), Err(CollectError::Disabled)));
-        assert!(matches!(d.read_approved(t.0.join("inbox/stmt.csv").to_str().unwrap()), Err(CollectError::Disabled)));
+        assert!(matches!(
+            d.read_approved(t.0.join("inbox/stmt.csv").to_str().unwrap()),
+            Err(CollectError::Disabled)
+        ));
         d.allowlist().set_enabled(true, "admin").unwrap();
         assert!(d.discover(None).is_ok());
         let (_t2, off) = setup("cfgoff", false);

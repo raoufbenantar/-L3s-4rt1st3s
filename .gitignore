@@ -11,3 +11,7 @@ private/
 samples/
 backend/target/
 .superpowers/
+# Runtime-generated artifacts (manifest key, synthesized profiles, activated pipelines)
+data/generated/
+docs/brand/promo/operations/soundtrack.wav
+docs/brand/**/stills/

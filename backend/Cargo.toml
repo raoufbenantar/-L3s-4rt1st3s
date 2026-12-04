@@ -6,7 +6,7 @@
 #   server      HTTP API (axum) + serves the built Svelte app
 [workspace]
 resolver = "2"
-members = ["crates/core", "crates/collect", "crates/platform", "crates/automations", "crates/server"]
+members = ["crates/core", "crates/inference", "crates/ontology", "crates/collect", "crates/platform", "crates/gate", "crates/automations", "crates/process_agent", "crates/server"]
 
 [workspace.package]
 version = "0.2.0"
@@ -41,6 +41,10 @@ matchpay-core = { path = "crates/core" }
 matchpay-collect = { path = "crates/collect" }
 matchpay-platform = { path = "crates/platform" }
 matchpay-automations = { path = "crates/automations" }
+matchpay-inference = { path = "crates/inference" }
+matchpay-ontology = { path = "crates/ontology" }
+matchpay-gate = { path = "crates/gate" }
+matchpay-process-agent = { path = "crates/process_agent" }
 
 [profile.release]
 lto = "thin"

@@ -163,13 +163,25 @@ fn add(map: &mut HashMap<String, i64>, key: &str, amount: i64) {
 
 /// Verify the money of a run and build the ledger. When several proposals share a line id the
 /// last one wins (Python dict semantics).
-pub fn reconcile(lines: &[FactBankLine], invoices: &[FactInvoice], matches: &[FactPaymentMatch]) -> Ledger {
-    let by_line: HashMap<&str, &FactPaymentMatch> = matches.iter().map(|m| (m.line_id.as_str(), m)).collect();
-    let inv: HashMap<&str, &FactInvoice> = invoices.iter().map(|i| (i.invoice_no.as_str(), i)).collect();
-    let (mut committed, mut reserved, mut reversed) = (HashMap::new(), HashMap::new(), HashMap::new());
+pub fn reconcile(
+    lines: &[FactBankLine],
+    invoices: &[FactInvoice],
+    matches: &[FactPaymentMatch],
+) -> Ledger {
+    let by_line: HashMap<&str, &FactPaymentMatch> =
+        matches.iter().map(|m| (m.line_id.as_str(), m)).collect();
+    let inv: HashMap<&str, &FactInvoice> = invoices
+        .iter()
+        .map(|i| (i.invoice_no.as_str(), i))
+        .collect();
+    let (mut committed, mut reserved, mut reversed) =
+        (HashMap::new(), HashMap::new(), HashMap::new());
     let mut violations: Vec<String> = Vec::new();
     let mut out_lines = Vec::with_capacity(lines.len());
-    let mut t = Totals { lines: lines.len() as i64, ..Totals::default() };
+    let mut t = Totals {
+        lines: lines.len() as i64,
+        ..Totals::default()
+    };
 
     for l in lines {
         let m = by_line.get(l.line_id.as_str()).copied();
@@ -179,17 +191,30 @@ pub fn reconcile(lines: &[FactBankLine], invoices: &[FactInvoice], matches: &[Fa
         let customer_key = m.and_then(|m| m.customer_key.clone());
         if l.amount > 0 {
             t.credits += l.amount;
-            let live = if status == "rejected" { &[][..] } else { allocs };
+            let live = if status == "rejected" {
+                &[][..]
+            } else {
+                allocs
+            };
             let alloc: i64 = live.iter().map(|a| a.amount).sum();
             if live.iter().any(|a| a.amount <= 0) {
-                violations.push(format!("I3 {}: non-positive allocation on a credit", l.line_id));
+                violations.push(format!(
+                    "I3 {}: non-positive allocation on a credit",
+                    l.line_id
+                ));
             }
             if alloc > l.amount {
-                violations.push(format!("I1 {}: allocated {} > amount {}", l.line_id, alloc, l.amount));
+                violations.push(format!(
+                    "I1 {}: allocated {} > amount {}",
+                    l.line_id, alloc, l.amount
+                ));
             }
             for a in live {
                 let Some(i) = inv.get(a.invoice_no.as_str()) else {
-                    violations.push(format!("I5 {}: unknown invoice {}", l.line_id, a.invoice_no));
+                    violations.push(format!(
+                        "I5 {}: unknown invoice {}",
+                        l.line_id, a.invoice_no
+                    ));
                     continue;
                 };
                 if let Some(ck) = customer_key.as_deref().filter(|k| !k.is_empty()) {
@@ -201,9 +226,16 @@ pub fn reconcile(lines: &[FactBankLine], invoices: &[FactInvoice], matches: &[Fa
                     }
                 }
                 if i.date > l.date && !is_committed(status) {
-                    violations.push(format!("I6 {}: invoice {} dated after the payment", l.line_id, a.invoice_no));
+                    violations.push(format!(
+                        "I6 {}: invoice {} dated after the payment",
+                        l.line_id, a.invoice_no
+                    ));
                 }
-                let bucket = if is_committed(status) { &mut committed } else { &mut reserved };
+                let bucket = if is_committed(status) {
+                    &mut committed
+                } else {
+                    &mut reserved
+                };
                 add(bucket, &a.invoice_no, a.amount);
             }
             let unapplied = l.amount - alloc;
@@ -213,15 +245,26 @@ pub fn reconcile(lines: &[FactBankLine], invoices: &[FactInvoice], matches: &[Fa
             } else {
                 t.allocated_reserved += alloc;
             }
-            let matched = !live.is_empty() && customer_key.as_deref().map_or(false, |k| !k.is_empty());
-            let kind = if matched { "credit_matched" } else { "credit_unmatched" };
+            let matched =
+                !live.is_empty() && customer_key.as_deref().map_or(false, |k| !k.is_empty());
+            let kind = if matched {
+                "credit_matched"
+            } else {
+                "credit_unmatched"
+            };
             if !matched {
                 t.unapplied_unmatched += l.amount;
             }
             out_lines.push(LineMoney {
-                line_id: l.line_id.clone(), date: l.date.format("%Y-%m-%d").to_string(), amount: l.amount,
-                kind: kind.into(), customer_key, allocated: alloc, unapplied,
-                status: status.into(), band,
+                line_id: l.line_id.clone(),
+                date: l.date.format("%Y-%m-%d").to_string(),
+                amount: l.amount,
+                kind: kind.into(),
+                customer_key,
+                allocated: alloc,
+                unapplied,
+                status: status.into(),
+                band,
             });
         } else {
             t.debits += -l.amount;
@@ -242,9 +285,15 @@ pub fn reconcile(lines: &[FactBankLine], invoices: &[FactInvoice], matches: &[Fa
                 "other_debit"
             };
             out_lines.push(LineMoney {
-                line_id: l.line_id.clone(), date: l.date.format("%Y-%m-%d").to_string(), amount: l.amount,
-                kind: kind.into(), customer_key, allocated: allocs.iter().map(|a| a.amount).sum(), unapplied: 0,
-                status: status.into(), band,
+                line_id: l.line_id.clone(),
+                date: l.date.format("%Y-%m-%d").to_string(),
+                amount: l.amount,
+                kind: kind.into(),
+                customer_key,
+                allocated: allocs.iter().map(|a| a.amount).sum(),
+                unapplied: 0,
+                status: status.into(),
+                band,
             });
         }
     }
@@ -254,12 +303,20 @@ pub fn reconcile(lines: &[FactBankLine], invoices: &[FactInvoice], matches: &[Fa
         let get = |m: &HashMap<String, i64>| m.get(&i.invoice_no).copied().unwrap_or(0);
         let (c, r, rv) = (get(&committed), get(&reserved), get(&reversed));
         if c + r > i.residual {
-            violations.push(format!("I2 {}: committed {} + reserved {} exceed residual {}", i.invoice_no, c, r, i.residual));
+            violations.push(format!(
+                "I2 {}: committed {} + reserved {} exceed residual {}",
+                i.invoice_no, c, r, i.residual
+            ));
         }
         if c != 0 || r != 0 || rv != 0 {
             out_inv.push(InvoiceMoney {
-                invoice_no: i.invoice_no.clone(), customer_key: i.customer_key.clone(), residual_before: i.residual,
-                committed: c, reserved: r, reversed: rv, residual_after: i.residual - c + rv,
+                invoice_no: i.invoice_no.clone(),
+                customer_key: i.customer_key.clone(),
+                residual_before: i.residual,
+                committed: c,
+                reserved: r,
+                reversed: rv,
+                residual_after: i.residual - c + rv,
                 residual_if_all_approved: i.residual - c - r + rv,
             });
         }
@@ -273,6 +330,14 @@ pub fn reconcile(lines: &[FactBankLine], invoices: &[FactInvoice], matches: &[Fa
     }
     t.net = t.credits - t.debits;
     t.invoices_touched = out_inv.len() as i64;
-    t.invoices_closed_if_all_approved = out_inv.iter().filter(|x| x.residual_if_all_approved == 0).count() as i64;
-    Ledger { lines: out_lines, invoices: out_inv, totals: t, violations }
+    t.invoices_closed_if_all_approved = out_inv
+        .iter()
+        .filter(|x| x.residual_if_all_approved == 0)
+        .count() as i64;
+    Ledger {
+        lines: out_lines,
+        invoices: out_inv,
+        totals: t,
+        violations,
+    }
 }

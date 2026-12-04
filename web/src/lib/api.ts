@@ -184,6 +184,134 @@ export class ApiError extends Error {
 
 type Fetch = typeof fetch;
 
+// ---- Enterprise platform (Rust backend only; the Python reference answers 404) ----
+export type Route = 'accept' | 'escalate' | 'human';
+export interface GateSource {
+	source_id: string;
+	connector_kind: string;
+	location: string;
+	name: string;
+	size: number;
+	source_class: string;
+	confidence: number;
+	route: Route;
+	decided_by: string;
+	contains_pii: boolean;
+	target_table: string;
+	ingestible: boolean;
+	columns: string[];
+}
+export interface Manifest {
+	manifest_id: string;
+	host_id: string;
+	generated_at: string;
+	roots: string[];
+	scanned: number;
+	seconds: number;
+	sources: GateSource[];
+	ports: { host: string; service: string; port: number; open: boolean }[];
+	signature: string;
+}
+export interface GateState {
+	manifest: Manifest | null;
+	live: Record<string, { approved: boolean; records: number; route: Route; source_class: string; decided_by: string }>;
+	running: Record<string, string>;
+	collection_enabled: boolean;
+	ai: { system1: { enabled: boolean; breaker_open: boolean }; system2: { enabled: boolean; breaker_open: boolean; model: string } };
+}
+export interface CatalogSource {
+	source_id: string;
+	connector_kind: string;
+	location: string;
+	source_class: string;
+	confidence: number;
+	route: Route;
+	decided_by: string;
+	contains_pii: boolean;
+	target_table: string;
+	field_map: Record<string, string>;
+	approved: boolean;
+	records: number;
+	detail: { name?: string; columns?: string[]; profile_ready?: boolean };
+}
+export interface Catalog {
+	sources: CatalogSource[];
+	counts: Record<string, number>;
+}
+export interface Concept {
+	id: string;
+	domain: string;
+	scf_account: string;
+	canonical_table: string;
+	rea: string;
+	required: string[];
+}
+export interface Ontology {
+	concepts: Concept[];
+	kpis: { id: string; domain: string; formula: string; signal: string }[];
+	scf_accounts: { code: string; class: number; label_fr: string; tables: string[] }[];
+	references: { topic: string; citation: string }[];
+}
+export interface Job {
+	job_id: string;
+	job_type: string;
+	status: string;
+	validation_ok: boolean;
+	error: string;
+	attempts: number;
+	decided_by: string;
+	created_at: string;
+	completed_at: string;
+}
+export interface ReviewQueueSpec {
+	queue_name: string;
+	columns: string[];
+	evidence_card: string[];
+	triage_keys: string[];
+	bulk_approve_min_confidence: number;
+}
+export type OptimizationReport =
+	| {
+			format: 'fully_automatable';
+			process_name: string;
+			detected_clicks_eliminated_per_run: number;
+			estimated_hours_saved_per_month: number;
+			bi_tables_touched: string[];
+			generated_yaml_pipeline: string;
+			dry_run_passed: boolean;
+			rollback_strategy: string;
+	  }
+	| {
+			format: 'hitl_optimizable';
+			process_name: string;
+			current_clicks_per_run: number;
+			optimized_clicks_per_run: number;
+			estimated_hours_saved_per_month: number;
+			why_human_required: string;
+			proposed_review_queue: ReviewQueueSpec;
+			recommended_confidence_theta: number;
+	  };
+export interface ReportItem {
+	report: {
+		report_id: string;
+		format: string;
+		process_name: string;
+		waste_hours_mo: number;
+		status: string;
+		shadow_until: string;
+		pipeline_path: string;
+		payload: {
+			report: OptimizationReport;
+			cluster: { name: string; runs: number; runs_per_month: number; median_duration_s: number; apps: string[]; variant: string[]; exception_rate: number };
+			friction: { friction_class: string; consequence_risk: number; confidence: number; decided_by: string };
+			validation: string[];
+			decided_by: string;
+		};
+	};
+	shadow: { runs: number; compared: number; divergences: number; invariant_violations: number };
+	verdict: 'keep_shadowing' | 'eligible_for_live' | 'pause';
+}
+
 async function call<T>(f: Fetch, path: string, init?: RequestInit): Promise<T> {
 	let res: Response;
 	try {
@@ -216,6 +344,17 @@ const json = (body: unknown): RequestInit => ({
 	body: JSON.stringify(body)
 });
 
+/** Same as `call`, but a 404 (route absent: Python backend) yields `null`. */
+async function optional<T>(f: Fetch, path: string, init?: RequestInit): Promise<T | null> {
+	try {
+		return await call<T>(f, path, init);
+	} catch (e) {
+		if (e instanceof ApiError && /^(Not Found|Erreur 404)$/.test(e.message)) return null;
+		if (e instanceof SyntaxError) return null; // an HTML page instead of JSON: route not served
+		throw e;
+	}
+}
+
 export const api = {
 	status: (f: Fetch = fetch) => call<AppStatus>(f, 'status'),
 	summary: (f: Fetch = fetch) => call<Summary>(f, 'summary'),
@@ -244,5 +383,21 @@ export const api = {
 		call<{ enabled: boolean; config_enabled: boolean; switched_off_by: string; at: string }>(fetch, 'sources/switch', json({ enabled, user })),
 	approveSources: (body: { statement: string; invoices: string; customers: string; user: string }) =>
 		call<AppStatus>(fetch, 'sources/approve', json(body)),
-	exportUrl: (kind: string, user: string) => `/api/export/${kind}?user=${encodeURIComponent(user)}`
+	exportUrl: (kind: string, user: string) => `/api/export/${kind}?user=${encodeURIComponent(user)}`,
+	// Enterprise platform (null = this backend does not offer it).
+	gate: (f: Fetch = fetch) => optional<GateState>(f, 'gate/manifest'),
+	gateScan: (user: string) => call<{ manifest: Manifest; jobs: { job_id: string; job_type: string }[] }>(fetch, 'gate/scan', json({ user })),
+	gateApprove: (source_id: string, approved: boolean, user: string) =>
+		call<{ approved: boolean; connector_running: boolean }>(fetch, 'gate/approve', json({ source_id, approved, user })),
+	catalog: (f: Fetch = fetch) => optional<Catalog>(f, 'catalog'),
+	remap: (id: string, source_class: string, user: string) => call<{ source: CatalogSource }>(fetch, `catalog/${id}/remap`, json({ source_class, user })),
+	ontology: (f: Fetch = fetch) => optional<Ontology>(f, 'ontology'),
+	jobs: (f: Fetch = fetch) => optional<{ jobs: Job[] }>(f, 'jobs'),
+	reports: (f: Fetch = fetch) => optional<{ reports: ReportItem[]; events: number }>(f, 'processes/reports'),
+	mine: (user: string) => call<{ events: number; findings: unknown[]; jobs: { job_id: string; cluster: string }[] }>(fetch, 'processes/mine', json({ user })),
+	evaluateShadow: (user: string) => call<{ results: { report_id: string; compared: number; divergences: number }[] }>(fetch, 'processes/evaluate-shadow', json({ user })),
+	activate: (id: string, action: 'shadow' | 'live' | 'pause' | 'reject' | 'accept', user: string) =>
+		call<{ report: ReportItem['report'] }>(fetch, `processes/${id}/activate`, json({ action, user })),
+	consent: (host_id: string, granted: boolean, user_label: string, user: string) =>
+		call<{ host_id: string; consent: boolean }>(fetch, 'telemetry/consent', json({ host_id, granted, user_label, user }))
 };

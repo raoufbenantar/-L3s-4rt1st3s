@@ -11,8 +11,23 @@ use crate::fuzzy::{jaro_winkler, partial_ratio, token_set_ratio};
 
 /// Feature names, in model order.
 pub const FEATURES: [&str; 18] = [
-    "tsr", "partial", "jw_sorted", "skel_tsr", "name_cov", "label_cov", "exact_key", "prefix_hit", "initial_hit",
-    "arabic_label", "alias_best", "gap_tsr", "is_top_tsr", "amt_single", "amt_combo", "amt_partial", "amt_none",
+    "tsr",
+    "partial",
+    "jw_sorted",
+    "skel_tsr",
+    "name_cov",
+    "label_cov",
+    "exact_key",
+    "prefix_hit",
+    "initial_hit",
+    "arabic_label",
+    "alias_best",
+    "gap_tsr",
+    "is_top_tsr",
+    "amt_single",
+    "amt_combo",
+    "amt_partial",
+    "amt_none",
     "log_open",
 ];
 
@@ -66,7 +81,9 @@ fn token_hits(label_toks: &[String], label_skels: &[String], form: &NameForm) ->
         for (j, (lt, ls)) in label_toks.iter().zip(label_skels).enumerate() {
             if lt == nt || (!ls.is_empty() && ls == ns && ns.chars().count() >= 2) {
                 hit = true;
-            } else if lt.chars().count() >= 3 && (nt.starts_with(lt.as_str()) || lt.starts_with(nt.as_str())) {
+            } else if lt.chars().count() >= 3
+                && (nt.starts_with(lt.as_str()) || lt.starts_with(nt.as_str()))
+            {
                 hit = true;
                 prefix += 1;
             }
@@ -79,7 +96,10 @@ fn token_hits(label_toks: &[String], label_skels: &[String], form: &NameForm) ->
     }
     let mut initials = 0usize;
     for (j, lt) in label_toks.iter().enumerate() {
-        if lt.chars().count() <= 2 && !used_label.contains(&j) && form.tokens.iter().any(|nt| nt.starts_with(lt.as_str())) {
+        if lt.chars().count() <= 2
+            && !used_label.contains(&j)
+            && form.tokens.iter().any(|nt| nt.starts_with(lt.as_str()))
+        {
             initials += 1;
             used_label.insert(j);
         }
@@ -116,14 +136,24 @@ fn label_parts(label: &str) -> LabelParts {
     let skels: Vec<String> = toks.iter().map(|t| nz::skeleton_token(t)).collect();
     LabelParts {
         clean: toks.join(" "),
-        skel: skels.iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(" "),
+        skel: skels
+            .iter()
+            .filter(|s| !s.is_empty())
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(" "),
         toks,
         skels,
     }
 }
 
 /// Features of `line` against customer `ck` (list-level `gap_tsr` / `is_top_tsr` are left at 0).
-fn pair_features(line: &FactBankLine, ck: &str, label: &LabelParts, index: &CustomerIndex) -> (FeatureVec, String) {
+fn pair_features(
+    line: &FactBankLine,
+    ck: &str,
+    label: &LabelParts,
+    index: &CustomerIndex,
+) -> (FeatureVec, String) {
     let mut sorted_toks = label.toks.clone();
     sorted_toks.sort();
     let label_key = sorted_toks.join(" ");
@@ -133,7 +163,11 @@ fn pair_features(line: &FactBankLine, ck: &str, label: &LabelParts, index: &Cust
     let mut best_form = String::new();
     for f in index.forms.get(ck).map(Vec::as_slice).unwrap_or(&[]) {
         let tsr = token_set_ratio(&label.clean, &f.clean) / 100.0;
-        let skel_tsr = if !label.skel.is_empty() && !f.skel.is_empty() { token_set_ratio(&label.skel, &f.skel) / 100.0 } else { 0.0 };
+        let skel_tsr = if !label.skel.is_empty() && !f.skel.is_empty() {
+            token_set_ratio(&label.skel, &f.skel) / 100.0
+        } else {
+            0.0
+        };
         let part = partial_ratio(&label.clean, &f.clean) / 100.0;
         let jw = jaro_winkler(&label_key, &f.key);
         let hits = token_hits(&label.toks, &label.skels, f);
@@ -155,7 +189,11 @@ fn pair_features(line: &FactBankLine, ck: &str, label: &LabelParts, index: &Cust
             best_form = f.text.clone();
         }
     }
-    let invs: Vec<&FactInvoice> = index.open_by_customer.get(ck).map(|v| v.iter().filter(|i| i.date <= line.date).collect()).unwrap_or_default();
+    let invs: Vec<&FactInvoice> = index
+        .open_by_customer
+        .get(ck)
+        .map(|v| v.iter().filter(|i| i.date <= line.date).collect())
+        .unwrap_or_default();
     let (s, c, p) = amount_fit(line.amount, &invs);
     best[ARABIC_LABEL] = f64::from(u8::from(nz::has_arabic(&line.label_raw)));
     best[AMT_SINGLE] = f64::from(s);
@@ -174,7 +212,11 @@ pub fn line_feature_rows(line: &FactBankLine, index: &CustomerIndex, k: usize) -
         .into_iter()
         .map(|ck| {
             let (vec, matched_form) = pair_features(line, &ck, &label, index);
-            FeatureRow { customer_key: ck, vec, matched_form }
+            FeatureRow {
+                customer_key: ck,
+                vec,
+                matched_form,
+            }
         })
         .collect();
     if !rows.is_empty() {
@@ -182,7 +224,11 @@ pub fn line_feature_rows(line: &FactBankLine, index: &CustomerIndex, k: usize) -
         tsrs.sort_by(|a, b| b.partial_cmp(a).unwrap_or(std::cmp::Ordering::Equal));
         for r in &mut rows {
             let own = r.vec[TSR] + r.vec[SKEL_TSR];
-            let other = if own == tsrs[0] && tsrs.len() > 1 { tsrs[1] } else { tsrs[0] };
+            let other = if own == tsrs[0] && tsrs.len() > 1 {
+                tsrs[1]
+            } else {
+                tsrs[0]
+            };
             r.vec[GAP_TSR] = own - other;
             r.vec[IS_TOP_TSR] = f64::from(u8::from(own == tsrs[0]));
         }

@@ -51,6 +51,9 @@ pub enum Method {
     Algorithm,
     /// Calibrated model.
     Model,
+    /// Model-selected customer plus algorithmic invoice allocation.
+    #[serde(rename = "model+algorithm")]
+    ModelAlgorithm,
     /// Human decision.
     Human,
 }
@@ -269,8 +272,14 @@ mod tests {
             line_id: "L1".into(),
             customer_key: Some("C0001".into()),
             allocations: vec![
-                Allocation { invoice_no: "2024-0001".into(), amount: 1000 },
-                Allocation { invoice_no: "2024-0002".into(), amount: 250 },
+                Allocation {
+                    invoice_no: "2024-0001".into(),
+                    amount: 1000,
+                },
+                Allocation {
+                    invoice_no: "2024-0002".into(),
+                    amount: 250,
+                },
             ],
             method: Some(Method::Rule),
             confidence: 0.95,
@@ -310,7 +319,12 @@ mod tests {
 
     #[test]
     fn customer_row() {
-        let c = DimCustomer { customer_key: "C1".into(), name: "N".into(), aliases: vec!["a".into(), "b".into()], ..Default::default() };
+        let c = DimCustomer {
+            customer_key: "C1".into(),
+            name: "N".into(),
+            aliases: vec!["a".into(), "b".into()],
+            ..Default::default()
+        };
         assert_eq!(c.to_row()["aliases"], "a|b");
         assert_eq!(c.to_row()["ref"], "");
     }

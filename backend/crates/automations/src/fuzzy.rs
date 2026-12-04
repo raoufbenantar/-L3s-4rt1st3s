@@ -15,7 +15,11 @@ fn lcs(a: &[char], b: &[char]) -> usize {
     for ca in a {
         cur[0] = 0;
         for (j, cb) in b.iter().enumerate() {
-            cur[j + 1] = if ca == cb { prev[j] + 1 } else { prev[j + 1].max(cur[j]) };
+            cur[j + 1] = if ca == cb {
+                prev[j] + 1
+            } else {
+                prev[j + 1].max(cur[j])
+            };
         }
         std::mem::swap(&mut prev, &mut cur);
     }
@@ -169,7 +173,12 @@ pub fn jaro_winkler(s1: &str, s2: &str) -> f64 {
         (mf / l1 as f64 + mf / l2 as f64 + (m - t) as f64 / mf) / 3.0
     };
     if sim > 0.7 {
-        let p = a.iter().zip(b.iter()).take(4).take_while(|(x, y)| x == y).count();
+        let p = a
+            .iter()
+            .zip(b.iter())
+            .take(4)
+            .take_while(|(x, y)| x == y)
+            .count();
         sim += p as f64 * PW * (1.0 - sim);
     }
     sim
@@ -177,9 +186,22 @@ pub fn jaro_winkler(s1: &str, s2: &str) -> f64 {
 
 /// rapidfuzz `process.extract(query, choices, scorer, limit)`: `(score, index)` pairs ordered by
 /// score descending, ties by original index ascending.
-pub fn extract(query: &str, choices: &[String], scorer: fn(&str, &str) -> f64, limit: usize) -> Vec<(f64, usize)> {
-    let mut scored: Vec<(f64, usize)> = choices.iter().enumerate().map(|(i, c)| (scorer(query, c), i)).collect();
-    scored.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal).then(a.1.cmp(&b.1)));
+pub fn extract(
+    query: &str,
+    choices: &[String],
+    scorer: fn(&str, &str) -> f64,
+    limit: usize,
+) -> Vec<(f64, usize)> {
+    let mut scored: Vec<(f64, usize)> = choices
+        .iter()
+        .enumerate()
+        .map(|(i, c)| (scorer(query, c), i))
+        .collect();
+    scored.sort_by(|a, b| {
+        b.0.partial_cmp(&a.0)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then(a.1.cmp(&b.1))
+    });
     scored.truncate(limit);
     scored
 }
@@ -196,8 +218,14 @@ mod tests {
     fn token_set_ratio_cases() {
         close(token_set_ratio("sarl atlas", "atlas"), 100.0);
         close(token_set_ratio("", "atlas"), 0.0);
-        close(token_set_ratio("sarl atlas negoce", "atlas sarl nord"), 81.25);
-        close(token_set_ratio("ets benali ahmed", "benali mohamed"), 73.33333333333333);
+        close(
+            token_set_ratio("sarl atlas negoce", "atlas sarl nord"),
+            81.25,
+        );
+        close(
+            token_set_ratio("ets benali ahmed", "benali mohamed"),
+            73.33333333333333,
+        );
         close(token_set_ratio("abc def", "xyz"), 0.0);
     }
 
@@ -206,8 +234,14 @@ mod tests {
         close(partial_ratio("", ""), 100.0);
         close(partial_ratio("abc", ""), 0.0);
         close(partial_ratio("abcd", "xxabcdxx"), 100.0);
-        close(partial_ratio("sarl atlas negoce", "atlas sarl nord"), 59.25925925925925);
-        close(partial_ratio("ets benali ahmed", "benali mohamed"), 84.61538461538461);
+        close(
+            partial_ratio("sarl atlas negoce", "atlas sarl nord"),
+            59.25925925925925,
+        );
+        close(
+            partial_ratio("ets benali ahmed", "benali mohamed"),
+            84.61538461538461,
+        );
     }
 
     #[test]
@@ -216,7 +250,10 @@ mod tests {
         close(jaro_winkler("", ""), 1.0);
         close(jaro_winkler("a", ""), 0.0);
         close(jaro_winkler("abc", "xyz"), 0.0);
-        close(jaro_winkler("sarl atlas negoce", "atlas sarl nord"), 0.7489190548014077);
+        close(
+            jaro_winkler("sarl atlas negoce", "atlas sarl nord"),
+            0.7489190548014077,
+        );
     }
 
     #[test]
@@ -225,14 +262,23 @@ mod tests {
         close(token_set_ratio("شركة الأطلس", "الأطلس"), 100.0);
         close(partial_ratio("الأطلس", "شركة الأطلس للتجارة"), 100.0);
         close(jaro_winkler("société", "societe"), 0.8857142857142858);
-        close(jaro_winkler("societe generale", "société générale"), 0.8666666666666667);
-        close(token_set_ratio("societe generale", "société générale"), 75.0);
+        close(
+            jaro_winkler("societe generale", "société générale"),
+            0.8666666666666667,
+        );
+        close(
+            token_set_ratio("societe generale", "société générale"),
+            75.0,
+        );
         close(partial_ratio("societe generale", "société générale"), 75.0);
     }
 
     #[test]
     fn extract_orders_ties_by_index() {
-        let choices: Vec<String> = ["atlas", "atlas sarl", "zeta", "atlas"].iter().map(|s| s.to_string()).collect();
+        let choices: Vec<String> = ["atlas", "atlas sarl", "zeta", "atlas"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
         let r = extract("atlas", &choices, token_set_ratio, 3);
         assert_eq!(r.iter().map(|x| x.1).collect::<Vec<_>>(), vec![0, 1, 3]);
     }

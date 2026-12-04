@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<style>
+	@font-face { font-family: 'MO'; src: url('/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); }
+	@font-face { font-family: 'IN'; src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+	html, body { margin: 0; height: 100%; background: #0a0b1e; color: #cfcfe0; }
+	.bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #16173a; border-bottom: 1px solid rgba(167,139,250,.25); font: 600 14px IN, system-ui; }
+	.dot { width: 11px; height: 11px; border-radius: 50%; background: #3a3b63; }
+	.bar span { margin-left: 8px; color: #f4f4f6; }
+	.bar em { margin-left: auto; font-style: normal; font-weight: 500; font-size: 12px; color: #a78bfa; border: 1px solid rgba(167,139,250,.4); padding: 2px 8px; border-radius: 999px; }
+	#out { padding: 12px 14px; font: 13.5px/1.55 MO, ui-monospace, monospace; height: calc(100% - 44px); overflow: hidden; box-sizing: border-box; }
+	.l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: in .25s ease-out; }
+	.t { color: #6b6b8a; margin-right: 8px; }
+	.k { display: inline-block; width: 58px; }
+	.sys .k { color: #a78bfa; } .log .k { color: #8b8ba6; } .db .k { color: #c4b5fd; } .net .k { color: #f59e0b; }
+	.net { color: #fde68a; }
+	@keyframes in { from { opacity: 0; transform: translateY(4px); } }
+</style>
+</head>
+<body>
+<div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>vm-compta-01 — journal d’activité</span><em>machine virtuelle simulée</em></div>
+<div id="out"></div>
+<script>
+	const out = document.getElementById('out');
+	const label = { sys: 'système', log: 'odoo', db: 'caisse', net: 'réseau' };
+	new EventSource('/events').onmessage = (m) => {
+		const e = JSON.parse(m.data);
+		const d = document.createElement('div');
+		d.className = 'l ' + e.kind;
+		d.innerHTML = `<span class="t">${e.t}</span><span class="k">${label[e.kind] || e.kind}</span>`;
+		d.append(document.createTextNode(e.text));
+		out.append(d);
+		while (out.scrollHeight > out.clientHeight && out.children.length > 1) out.firstChild.remove();
+	};
+</script>
+</body>
+</html>

@@ -7,7 +7,9 @@ use std::path::{Path, PathBuf};
 use matchpay_automations::bank_match::features::{line_feature_rows, FEATURES};
 use matchpay_automations::bank_match::index::CustomerIndex;
 use matchpay_automations::bank_match::model::MatchModel;
+use matchpay_automations::bank_match::rules::classify_line;
 use matchpay_collect::load_dataset;
+use matchpay_core::domain::LineType;
 use serde::de::{MapAccess, Visitor};
 use serde::Deserialize;
 
@@ -43,35 +45,51 @@ struct Reference {
     features_first_60: BTreeMap<String, Ordered>,
 }
 
-/// `rules.classify_line` restricted to what the fixture needs: a credit is a customer payment
-/// (debits, the only other branch, never reach feature extraction). The full port is Task 5.
-// TODO(task 5): use rules::classify_line
-fn is_customer_payment(amount: i64) -> bool {
-    amount > 0
+fn is_customer_payment(line: &matchpay_core::domain::FactBankLine) -> bool {
+    classify_line(line) == LineType::CustomerPayment
 }
 
 fn check(set: &str) {
     let root = repo_root();
     let fixture = root.join(format!("backend/tests/fixtures/reference_{set}.json"));
-    let reference: Reference = serde_json::from_slice(&std::fs::read(fixture).expect("fixture")).expect("json");
+    let reference: Reference =
+        serde_json::from_slice(&std::fs::read(fixture).expect("fixture")).expect("json");
     let ds = load_dataset(&root, set).expect("dataset");
     let index = CustomerIndex::new(&ds.customers, &ds.invoices);
     let mut seen = 0;
-    for line in ds.lines.iter().take(60).filter(|l| is_customer_payment(l.amount)) {
+    for line in ds.lines.iter().take(60).filter(|l| is_customer_payment(l)) {
         let want = &reference.features_first_60[&line.line_id];
         let rows = line_feature_rows(line, &index, 12);
         let got: Vec<&str> = rows.iter().map(|r| r.customer_key.as_str()).collect();
         let want_keys: Vec<&str> = want.0.iter().map(|(k, _)| k.as_str()).collect();
-        assert_eq!(got, want_keys, "{set}: candidate order of {:?}", line.label_raw);
+        assert_eq!(
+            got, want_keys,
+            "{set}: candidate order of {:?}",
+            line.label_raw
+        );
         for (r, (_, w)) in rows.iter().zip(&want.0) {
             for (i, name) in FEATURES.iter().enumerate() {
-                assert!((r.vec[i] - w[i]).abs() <= 1e-9, "{set} {:?} {} {name}: {} vs {}", line.label_raw, r.customer_key, r.vec[i], w[i]);
+                assert!(
+                    (r.vec[i] - w[i]).abs() <= 1e-9,
+                    "{set} {:?} {} {name}: {} vs {}",
+                    line.label_raw,
+                    r.customer_key,
+                    r.vec[i],
+                    w[i]
+                );
             }
             seen += 1;
         }
     }
     assert!(seen > 0, "{set}: no rows compared");
-    assert_eq!(reference.features_first_60.len(), ds.lines.iter().take(60).filter(|l| is_customer_payment(l.amount)).count());
+    assert_eq!(
+        reference.features_first_60.len(),
+        ds.lines
+            .iter()
+            .take(60)
+            .filter(|l| is_customer_payment(l))
+            .count()
+    );
 }
 
 #[test]
@@ -115,7 +133,10 @@ fn model_matches_python() {
     let root = repo_root();
     let model = MatchModel::load(&root.join("models/bank_match.json")).expect("model");
     assert_eq!((model.theta, model.margin), (0.5, 0.1));
-    let samples: Vec<Sample> = serde_json::from_slice(&std::fs::read(root.join("backend/tests/fixtures/model_vectors.json")).expect("vectors")).expect("json");
+    let samples: Vec<Sample> = serde_json::from_slice(
+        &std::fs::read(root.join("backend/tests/fixtures/model_vectors.json")).expect("vectors"),
+    )
+    .expect("json");
     assert!(samples.len() >= 20);
     for s in &samples {
         let mut x = [0.0; 18];

@@ -9,7 +9,10 @@ use crate::error::{CollectError, Result};
 /// `(name, yaml)` of every bundled profile, sorted by name.
 const BUNDLED: [(&str, &str); 2] = [
     ("generic_csv", include_str!("../profiles/generic_csv.yaml")),
-    ("semicolon_fr", include_str!("../profiles/semicolon_fr.yaml")),
+    (
+        "semicolon_fr",
+        include_str!("../profiles/semicolon_fr.yaml"),
+    ),
 ];
 
 /// How one bank exports its statement.
@@ -57,11 +60,18 @@ pub fn list_profiles() -> Vec<&'static str> {
 
 /// Load a bundled profile by name.
 pub fn load_profile(name: &str) -> Result<Profile> {
-    let (_, yaml) = BUNDLED.iter().find(|(n, _)| *n == name).ok_or_else(|| CollectError::UnknownProfile {
+    let (_, yaml) =
+        BUNDLED
+            .iter()
+            .find(|(n, _)| *n == name)
+            .ok_or_else(|| CollectError::UnknownProfile {
+                name: name.to_string(),
+                available: list_profiles().join(", "),
+            })?;
+    serde_yaml::from_str(yaml).map_err(|source| CollectError::Profile {
         name: name.to_string(),
-        available: list_profiles().join(", "),
-    })?;
-    serde_yaml::from_str(yaml).map_err(|source| CollectError::Profile { name: name.to_string(), source })
+        source,
+    })
 }
 
 /// Pick the profile whose expected header columns all appear in the first line of `raw`
@@ -72,11 +82,15 @@ pub fn detect_profile(raw: &[u8]) -> Result<String> {
         let prof = load_profile(name)?;
         let text = decode(head, &prof.encoding)?;
         let header = first_line(&text);
-        if prof.column_names().iter().all(|c| header.contains(c)) && header.contains(prof.delimiter.as_str()) {
+        if prof.column_names().iter().all(|c| header.contains(c))
+            && header.contains(prof.delimiter.as_str())
+        {
             return Ok(name.to_string());
         }
     }
-    Err(CollectError::invalid("no bank profile matches this file's header; add one in matchpay/collect/profiles/"))
+    Err(CollectError::invalid(
+        "no bank profile matches this file's header; add one in matchpay/collect/profiles/",
+    ))
 }
 
 #[cfg(test)]
@@ -87,19 +101,29 @@ mod tests {
     fn bundled_profiles_parse() {
         assert_eq!(list_profiles(), ["generic_csv", "semicolon_fr"]);
         let g = load_profile("generic_csv").unwrap();
-        assert_eq!((g.bank.as_str(), g.delimiter_byte(), g.column("amount")), ("GENERIC", b',', Some("amount")));
+        assert_eq!(
+            (g.bank.as_str(), g.delimiter_byte(), g.column("amount")),
+            ("GENERIC", b',', Some("amount"))
+        );
         let s = load_profile("semicolon_fr").unwrap();
         assert_eq!(s.encoding, "cp1256");
         assert_eq!(s.column("debit"), Some("Débit"));
         assert_eq!(s.column("amount"), None);
         assert_eq!(s.thousands, " ");
-        assert!(matches!(load_profile("nope"), Err(CollectError::UnknownProfile { .. })));
+        assert!(matches!(
+            load_profile("nope"),
+            Err(CollectError::UnknownProfile { .. })
+        ));
     }
 
     #[test]
     fn detects_from_header() {
-        assert_eq!(detect_profile(b"date,label,amount,reference\n2026-01-01,x,1,r").unwrap(), "generic_csv");
-        let (bytes, _, _) = encoding_rs::WINDOWS_1256.encode("Date opération;Libellé;Débit;Crédit\n");
+        assert_eq!(
+            detect_profile(b"date,label,amount,reference\n2026-01-01,x,1,r").unwrap(),
+            "generic_csv"
+        );
+        let (bytes, _, _) =
+            encoding_rs::WINDOWS_1256.encode("Date opération;Libellé;Débit;Crédit\n");
         assert_eq!(detect_profile(&bytes).unwrap(), "semicolon_fr");
         assert!(detect_profile(b"a,b,c\n").is_err());
     }

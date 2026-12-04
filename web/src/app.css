@@ -296,3 +296,42 @@ textarea {
 		min-height: 44px;
 	}
 }
+
+/* Data tables become labelled stacked rows on phones (use data-label on each cell). */
+@media (max-width: 720px) {
+	table.stack,
+	table.stack tbody,
+	table.stack tr,
+	table.stack td {
+		display: block;
+		width: 100%;
+	}
+	table.stack thead {
+		display: none;
+	}
+	table.stack tr {
+		padding: 0.55rem 0;
+		border-bottom: 1px solid var(--border);
+	}
+	table.stack td {
+		border: none !important;
+		padding: 0.18rem 0 !important;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+		text-align: right;
+		overflow-wrap: anywhere;
+	}
+	table.stack td::before {
+		content: attr(data-label);
+		color: var(--text-3);
+		font-size: 0.78rem;
+		text-align: left;
+		flex: none;
+	}
+	table.stack td[data-label=''] ::before,
+	table.stack td:not([data-label])::before {
+		content: none;
+	}
+}

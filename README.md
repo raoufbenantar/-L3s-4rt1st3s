@@ -4,7 +4,7 @@
 
 MatchPay matches every incoming bank payment of an Algerian B2B wholesaler to the right **customer** and **invoice(s)**.
 The accountant approves each proposal, and MatchPay exports an import file for the ERP (Odoo layout first; Sage and Excel templates per customer).
-Everything runs on the customer's own machine: **no external API, no LLM, no cloud OCR**.
+Everything runs on the customer's own machine: **no external API, no cloud LLM, no cloud OCR**. Bank Match uses only a local calibrated model. The Rust backend can optionally call two self-hosted LAN models (off by default; see `config/platform.yaml`), and Bank Match never calls them.
 
 Kodikos 3.0, Pool 2 (Data & Business Intelligence). **All data in this repository is SYNTHETIC.**
 
@@ -36,6 +36,9 @@ Other commands:
 | `make eval` | Re-runs the evaluation on held-out set B → `eval/results.md` |
 | `make all-eval` | Regenerates every dataset, retrains on set A, re-evaluates on set B |
 | `make serve` | Starts the API + built web app without rebuilding |
+| `make rust-demo` | Builds the web app and starts the complete Rust backend on port 8000 |
+| `make rust-test` | Runs the Rust unit, Python-parity and HTTP flow tests |
+| `make docker-rust` | Builds and runs the self-contained Rust backend image |
 
 **Not hard-coded:** the second demo dataset (`data/demo2`) uses a different bank format (semicolon, `Débit`/`Crédit` columns, `dd/mm/yyyy`, Windows-1256 encoding with Arabic). The profile is detected from the header. You can also upload any three CSV files that use the documented columns (below).
 
@@ -89,6 +92,8 @@ Honest reading:
 | 2. Organize | `matchpay/organize/` — normalizer (Arabic/Latin), star-schema store in SQLite (`dim_customer`, `fact_invoice`, `fact_bank_line`, `fact_payment_match`, `meta_lineage`, `audit_log`), amounts in integer centimes | Built (tables Bank Match needs) |
 | 3. Serve | `matchpay/extensions/bank_match/` — rules, features, model, combinations, pipeline, export; Bounced Cheque Guard inside the same pipeline | Built |
 | UI | `web/` — SvelteKit 3 / Svelte 5 single-page app (French), served by the local API; desktop review table + mobile approval sheet | Built |
+| Rust backend | `backend/` — the complete local API, matching, review, exports and static app serving; see [`backend/README.md`](backend/README.md) | Built |
+| Enterprise platform (Rust only) | Discovery gate, connector mesh (files, logs, SQLite journals, Odoo JSON-RPC, consented telemetry), BI ontology and catalog, OCEL 2.0 events, async `ai_jobs`, process agent (Format A/B) — UI pages `/catalog` and `/processes`; plan and status in [`docs/plans/enterprise-platform.md`](docs/plans/enterprise-platform.md) | Built; AI tiers tested against mocks only |
 | Roadmap only | Odoo XML-RPC adapter, PDF statements, OCR, Short-Pay Resolver, Supplier Statement Match, 3-Way Match | Not built |
 
 ```
@@ -101,6 +106,7 @@ config/              company_demo.yaml (thresholds, pipelines; hash recorded on 
 models/              bank_match.joblib (trained on set A)
 data/                SYNTHETIC datasets: dev_A, test_B, demo, demo2
 web/                 SvelteKit app
+backend/             Rust workspace (core, collect, platform, automations, server)
 tests/               pytest suite
 docs/                decision log, business artifacts, evidence templates
 ```
@@ -127,4 +133,4 @@ The import rejects a file with any bad row (the errors are listed) and keeps two
 
 * **AI tools:** this repository was written with an AI coding assistant (Claude) during the event. Design decisions are logged in `docs/decision-log.md`.
 * **Pre-event code:** none in this repository. The team's earlier `odoo_etl` connector is **not** included or used here.
-* **Runtime AI:** a local scikit-learn model only. No data leaves the machine. Fonts are bundled (no Google Fonts call).
+* **Runtime AI:** Bank Match uses a local scikit-learn model only. Optional self-hosted LAN models (System 1 typed decisions, System 2 reasoning) are off by default, run only in the Rust backend's discovery, catalog and process agent, and fall back to deterministic rules. No data leaves the machine. Fonts are bundled (no Google Fonts call).

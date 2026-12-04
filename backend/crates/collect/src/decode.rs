@@ -7,7 +7,9 @@ use crate::error::{CollectError, Result};
 fn decode_with(raw: &[u8], encoding: &str) -> Option<String> {
     match encoding {
         "utf-8" => std::str::from_utf8(raw).ok().map(str::to_owned),
-        "utf-8-sig" => std::str::from_utf8(raw.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(raw)).ok().map(str::to_owned),
+        "utf-8-sig" => std::str::from_utf8(raw.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(raw))
+            .ok()
+            .map(str::to_owned),
         "cp1256" => encoding_rs::WINDOWS_1256
             .decode_without_bom_handling_and_without_replacement(raw)
             .map(|c| c.into_owned()),
@@ -28,7 +30,18 @@ pub fn decode(raw: &[u8], preferred: &str) -> Result<String> {
 pub fn first_line(text: &str) -> &str {
     let end = text
         .find(|c: char| {
-            matches!(c, '\n' | '\r' | '\x0b' | '\x0c' | '\x1c' | '\x1d' | '\x1e' | '\u{85}' | '\u{2028}' | '\u{2029}')
+            matches!(
+                c,
+                '\n' | '\r'
+                    | '\x0b'
+                    | '\x0c'
+                    | '\x1c'
+                    | '\x1d'
+                    | '\x1e'
+                    | '\u{85}'
+                    | '\u{2028}'
+                    | '\u{2029}'
+            )
         })
         .unwrap_or(text.len());
     &text[..end]
@@ -44,7 +57,10 @@ mod tests {
         // 0xE9 is not UTF-8; cp1256 maps it to 'é'.
         assert_eq!(decode(&[0xE9], "utf-8").unwrap(), "é");
         // BOM is kept by the preferred utf-8 decode, stripped by the utf-8-sig fallback.
-        assert_eq!(decode(&[0xEF, 0xBB, 0xBF, b'a'], "utf-8").unwrap(), "\u{feff}a");
+        assert_eq!(
+            decode(&[0xEF, 0xBB, 0xBF, b'a'], "utf-8").unwrap(),
+            "\u{feff}a"
+        );
         assert_eq!(decode(&[0xEF, 0xBB, 0xBF, b'a'], "utf-8-sig").unwrap(), "a");
     }
 

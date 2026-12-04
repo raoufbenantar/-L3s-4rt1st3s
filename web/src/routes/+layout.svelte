@@ -26,14 +26,17 @@
 	const organize = { href: resolve('/audit'), id: '/audit', label: 'Données', short: 'Données', icon: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zm0 0v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3' };
 	const review = { href: resolve('/review'), id: '/review', label: 'Vérifier', short: 'Vérifier', icon: 'M9 11l3 3 8-8M20 12v7H4V5h11' };
 	const exportNav = { href: resolve('/export'), id: '/export', label: 'Exporter', short: 'Exporter', icon: 'M12 15V3m0 0L8 7m4-4l4 4M4 17v3h16v-3' };
+	const catalogNav = { href: resolve('/catalog'), id: '/catalog', label: 'Catalogue', short: 'Catalogue', icon: 'M4 5h16M4 12h16M4 19h10' };
+	const processNav = { href: resolve('/processes'), id: '/processes', label: 'Processus', short: 'Agent', icon: 'M5 12h4l2-5 2 10 2-5h4' };
 	const proof = { href: resolve('/results'), id: '/results', label: 'Preuve IA', short: 'Preuve', icon: 'M4 20V10m6 10V4m6 16v-7m4 7H2' };
 	const groups = [
 		{ id: 'home', pillar: '', items: [home] },
 		{ id: 'p1', pillar: 'Moteur de collecte', items: [collect] },
-		{ id: 'p2', pillar: 'Plateforme BI', items: [organize] },
-		{ id: 'p3', pillar: 'Automatisations · Bank Match', items: [review, exportNav, proof] }
+		{ id: 'p2', pillar: 'Plateforme BI', items: [organize, catalogNav] },
+		{ id: 'p3', pillar: 'Automatisations · Bank Match', items: [review, exportNav, proof] },
+		{ id: 'p4', pillar: 'Agent', items: [processNav] }
 	];
-	const mobileNav = [home, collect, organize, review, exportNav];
+	const mobileNav = [home, collect, catalogNav, review, exportNav, processNav];
 	const toReview = $derived((data.summary?.by_band?.review ?? 0) + (data.summary?.by_band?.unmatched ?? 0) + (data.summary?.events_pending ?? 0));
 	const isActive = (id: string) => (id === '/' ? page.route.id === '/' : page.route.id?.startsWith(id));
 </script>
@@ -251,8 +254,12 @@
 		display: flex;
 		gap: 0.5rem;
 		align-items: center;
-		overflow: hidden;
-		white-space: nowrap;
+		flex-wrap: wrap;
+		row-gap: 0.25rem;
+		min-width: 0;
+	}
+	.source .mono {
+		overflow-wrap: anywhere;
 	}
 	.source .mono {
 		color: var(--header-text);
@@ -326,7 +333,7 @@
 		}
 		.tabbar {
 			display: grid;
-			grid-template-columns: repeat(5, 1fr);
+			grid-template-columns: repeat(6, 1fr);
 			position: fixed;
 			bottom: 0;
 			left: 0;

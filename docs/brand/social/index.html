@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>MatchPay · assets sociaux et identité</title>
+<style>
+	@font-face { font-family: 'SG'; src: url('../promo/operations/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 300 700; }
+	@font-face { font-family: 'IN'; src: url('../promo/operations/fonts/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+	@font-face { font-family: 'AR'; src: url('../promo/operations/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2'); font-weight: 400; }
+	@font-face { font-family: 'AR'; src: url('../promo/operations/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2') format('woff2'); font-weight: 600; }
+	@font-face { font-family: 'MO'; src: url('../promo/operations/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+	@font-face { font-family: 'MO'; src: url('../promo/operations/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+	body { margin: 0; background: #0f1026; color: #f4f4f6; font-family: IN, system-ui; }
+	nav { padding: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+	button { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid #7c3aed; background: #16173a; color: inherit; cursor: pointer; }
+	canvas { display: block; max-width: 100%; max-height: 88vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<canvas id="c" width="1080" height="1080"></canvas>
+<script src="../promo/operations/scenes.js"></script>
+<script src="assets.js"></script>
+<script>
+	// Preview: click an asset name. The renderer calls drawAsset(name) directly.
+	document.fonts.ready.then(() => {
+		const nav = document.getElementById('nav');
+		for (const n of window.ASSET_NAMES) {
+			const b = document.createElement('button');
+			b.textContent = n;
+			b.onclick = () => window.drawAsset(n);
+			nav.append(b);
+		}
+		window.drawAsset(window.ASSET_NAMES[0]);
+	});
+</script>
+</body>
+</html>

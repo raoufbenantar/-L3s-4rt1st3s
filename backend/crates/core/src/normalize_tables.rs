@@ -202,9 +202,36 @@ pub static NOISE_TOKENS: &[&str] = &[
 /// Canonical given name and its spelling variants (`GIVEN_NAME_CANON`, insertion order kept:
 /// a later entry wins when a variant is listed twice).
 pub static GIVEN_NAME_CANON: &[(&str, &[&str])] = &[
-    ("MOHAMED", &["MOHAMMED", "MOHAMAD", "MOHAMMAD", "MUHAMMAD", "MUHAMMED", "MOHAMMEDE", "MED", "MOHD", "MHD", "MHAMED", "M'HAMED"]),
-    ("ABDELKADER", &["ABDELKADIR", "ABDELQADER", "ABDELKADDER", "AEK", "ABDEL-KADER"]),
-    ("YOUCEF", &["YOUSSEF", "YOUSEF", "YUSUF", "YOUSOUF", "YOUSSOUF"]),
+    (
+        "MOHAMED",
+        &[
+            "MOHAMMED",
+            "MOHAMAD",
+            "MOHAMMAD",
+            "MUHAMMAD",
+            "MUHAMMED",
+            "MOHAMMEDE",
+            "MED",
+            "MOHD",
+            "MHD",
+            "MHAMED",
+            "M'HAMED",
+        ],
+    ),
+    (
+        "ABDELKADER",
+        &[
+            "ABDELKADIR",
+            "ABDELQADER",
+            "ABDELKADDER",
+            "AEK",
+            "ABDEL-KADER",
+        ],
+    ),
+    (
+        "YOUCEF",
+        &["YOUSSEF", "YOUSEF", "YUSUF", "YOUSOUF", "YOUSSOUF"],
+    ),
     ("MUSTAPHA", &["MUSTAFA", "MOSTEFA", "MOSTAFA", "MUSTAPHE"]),
     ("AHMED", &["AHMAD", "AHMAT", "HMED"]),
     ("KHALED", &["KHALID", "KALED"]),
@@ -216,13 +243,19 @@ pub static GIVEN_NAME_CANON: &[(&str, &[&str])] = &[
     ("OMAR", &["OMER", "UMAR", "AMAR"]),
     ("ALI", &["ALY"]),
     ("KARIM", &["KAREEM", "KERIM"]),
-    ("NOUREDDINE", &["NOUREDINE", "NOUR-EDDINE", "NUREDDINE", "NOURDINE"]),
+    (
+        "NOUREDDINE",
+        &["NOUREDINE", "NOUR-EDDINE", "NUREDDINE", "NOURDINE"],
+    ),
     ("DJAMEL", &["JAMEL", "JAMAL", "DJAMAL"]),
     ("FARID", &["FAREED"]),
     ("HOCINE", &["HUSSEIN", "HOUCINE", "HOSSEIN"]),
     ("HASSAN", &["HASSANE", "HASAN"]),
     ("ABDELAZIZ", &["ABDELAZIZE", "ABDULAZIZ"]),
-    ("ABDERRAHMANE", &["ABDERAHMANE", "ABDERRAHMAN", "ABDELRAHMANE", "ABDULRAHMAN"]),
+    (
+        "ABDERRAHMANE",
+        &["ABDERAHMANE", "ABDERRAHMAN", "ABDELRAHMANE", "ABDULRAHMAN"],
+    ),
     ("SALIM", &["SELIM", "SALEM"]),
     ("TAHAR", &["TAHER", "TAHIR"]),
     ("BOUALEM", &["BOUALAM"]),
@@ -230,15 +263,7 @@ pub static GIVEN_NAME_CANON: &[(&str, &[&str])] = &[
 ];
 
 /// Name particles joined to the following token (`PARTICLES`).
-pub static PARTICLES: &[&str] = &[
-    "ABD",
-    "AIT",
-    "AL",
-    "BEN",
-    "BOU",
-    "EL",
-    "OULD",
-];
+pub static PARTICLES: &[&str] = &["ABD", "AIT", "AL", "BEN", "BOU", "EL", "OULD"];
 
 /// Digraph unification applied in order by the skeleton (`_DIGRAPHS`).
 pub static DIGRAPHS: &[(&str, &str)] = &[
