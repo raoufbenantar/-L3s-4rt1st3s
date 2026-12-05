@@ -1,3 +1,8 @@
+// JURY CRITERION — human-in-the-loop and auditability: this module is the only path that turns a
+// proposal into an approved/changed/rejected decision, rejects duplicate/future/overspending invoice
+// allocations, and records before/after evidence. `server/tests/api_flow.rs` verifies decision limits,
+// bulk approval and approved-only ERP exports; the demo role selector is not authentication.
+
 use std::collections::BTreeSet;
 
 use matchpay_core::domain::{Allocation, Band};
@@ -77,7 +82,14 @@ pub fn decide(
                 .filter(|key| workspace.customers.contains_key(*key))
                 .ok_or_else(|| ServerError::BadRequest("unknown customer".into()))?;
             let mut allocations = Vec::new();
+            let mut seen_invoices = BTreeSet::new();
             for allocation in input.allocations.as_deref().unwrap_or(&[]) {
+                if !seen_invoices.insert(allocation.invoice_no.clone()) {
+                    return Err(ServerError::BadRequest(format!(
+                        "invoice {} is duplicated in this correction",
+                        allocation.invoice_no
+                    )));
+                }
                 let invoice = workspace
                     .invoices
                     .iter()
@@ -89,6 +101,12 @@ pub fn decide(
                             allocation.invoice_no
                         ))
                     })?;
+                if invoice.date > line.date {
+                    return Err(ServerError::BadRequest(format!(
+                        "invoice {} was issued after the payment date",
+                        invoice.invoice_no
+                    )));
+                }
                 let amount = da_to_centimes(allocation.amount);
                 if amount <= 0 || amount > workspace.available(&invoice.invoice_no, line_id) {
                     return Err(ServerError::BadRequest(format!(

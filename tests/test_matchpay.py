@@ -159,6 +159,27 @@ def test_api_flow_import_run_correct_approve_export():
                json={"action": "change", "user": "comptable", "customer_key": ck,
                      "allocations": [{"invoice_no": first["invoice_no"], "amount": amount}]})
     assert r.status_code == 200 and r.json()["status"] == "changed"
+    # Duplicate invoice IDs must not bypass I2 by each passing the individual residual check.
+    before_duplicate = c.get(f"/api/lines/{review['line_id']}").json()
+    duplicate = c.post(f"/api/lines/{review['line_id']}/decision",
+                       json={"action": "change", "user": "comptable", "customer_key": ck,
+                             "allocations": [{"invoice_no": first["invoice_no"], "amount": amount},
+                                             {"invoice_no": first["invoice_no"], "amount": amount}]})
+    assert duplicate.status_code == 400
+    after_duplicate = c.get(f"/api/lines/{review['line_id']}").json()
+    assert after_duplicate["status"] == before_duplicate["status"]
+    assert after_duplicate["allocations"] == before_duplicate["allocations"]
+    # I6 applies to human corrections too, not only automatic allocation.
+    from matchpay.api import W
+    future = inv("FUTURE-REJECT", ck, 100, d=date(2099, 1, 1))
+    W.invoices.append(future)
+    try:
+        future_result = c.post(f"/api/lines/{review['line_id']}/decision",
+                               json={"action": "change", "user": "comptable", "customer_key": ck,
+                                     "allocations": [{"invoice_no": future.invoice_no, "amount": 1}]})
+        assert future_result.status_code == 400
+    finally:
+        W.invoices.remove(future)
     too_much = c.post(f"/api/lines/{review['line_id']}/decision",
                       json={"action": "change", "user": "comptable", "customer_key": ck,
                             "allocations": [{"invoice_no": first["invoice_no"], "amount": first["available"] + 1e9}]})
@@ -302,3 +323,33 @@ def test_demo_proof_rule_vs_matchpay_against_synthetic_truth(tmp_path, monkeypat
     assert t["dataset"] == "demo" and t["rule"]["correct"] == t["rule"]["n"]
     assert t["confident"]["correct"] / t["confident"]["n"] >= 0.99
     assert t["review_top"]["n"] > 0
+
+
+def test_vps_seed_bi_tables_and_engine_logs():
+    from fastapi.testclient import TestClient
+    from matchpay.api import app
+
+    c = TestClient(app)
+    assert c.post("/api/import/demo/vps").status_code == 200
+    assert c.post("/api/run", json={"user": "admin"}).status_code == 200
+    proof = c.get("/api/demo/proof").json()
+    assert proof["payments"] == 8
+    assert proof["truth"]["dataset"] == "vps"
+    assert proof["truth"]["exact"] == {"n": 10, "correct": 10}
+
+    vps = c.get("/api/vps/proof").json()
+    assert vps["available"] is True
+    assert len(vps["channels"]) == 5
+    assert vps["meta"]["matched_ok"] == 10
+    assert vps["meta"]["matched_total"] == 10
+
+    bi = c.get("/api/bi/tables").json()
+    assert bi["loaded"] is True and bi["ran"] is True
+    assert bi["kpis"]["ledger_ok"] is True
+    assert len(bi["tables"]["fact_payment_match"]) == 10
+    assert len(bi["tables"]["dim_customer"]) == 6
+
+    logs = c.get("/api/engine/logs").json()
+    assert logs["summary"]["ledger_ok"] is True
+    assert len(logs["trace"]) >= 7
+    assert len(logs["audit"]) > 0

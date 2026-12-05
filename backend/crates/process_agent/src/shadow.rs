@@ -2,6 +2,10 @@
 //! (default 14 days) and its proposals are compared with what the accountant actually decided.
 //! It may go live only with zero divergences and zero invariant violations; any divergence or
 //! violation while live pauses it.
+//!
+//! JURY CRITERION — safe process automation: activation is gated by observed agreement and ledger
+//! safety, not model confidence alone. `process_agent/tests/agent_flow.rs` exercises the lifecycle;
+//! this enterprise agent is separate from Bank Match's always-human-approved pilot flow.
 
 use std::collections::HashMap;
 

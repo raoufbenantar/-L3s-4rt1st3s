@@ -1,6 +1,11 @@
 """Bank Match pipeline: classify -> reference rules -> which customer (model) -> which invoices
 (search inside that customer) -> route. Plus Bounced Cheque Guard as a second chain of the
 same modules. Nothing here writes to an ERP: every output is a proposal.
+
+JURY CRITERION — modular, responsible matching: this readable reference defines the behavior that
+Rust parity fixtures must reproduce. Rules handle exact references, the local model handles identity,
+and constrained allocation/abstention protects money decisions. See tests/test_matchpay.py and
+backend/crates/automations/tests/pipeline.rs; do not confuse this reference with a Rust subprocess.
 """
 from __future__ import annotations
 

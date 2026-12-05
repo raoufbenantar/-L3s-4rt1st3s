@@ -12,6 +12,7 @@
 		step,
 		running,
 		onDemo,
+		onLoadSet,
 		onRun,
 		onGuide
 	}: {
@@ -20,9 +21,25 @@
 		step: number;
 		running: boolean;
 		onDemo: () => void;
+		onLoadSet: (id: string) => void;
 		onRun: () => void;
 		onGuide: () => void;
 	} = $props();
+
+	const activeSeed = $derived(
+		st?.source?.startsWith('vps/')
+			? 'vps'
+			: st?.source?.startsWith('demo2/')
+				? 'demo2'
+				: st?.source?.startsWith('demo/')
+					? 'demo'
+					: ''
+	);
+	const SEEDS = [
+		{ id: 'demo', label: 'Démo mensuelle · 415 lignes' },
+		{ id: 'demo2', label: 'cp1256 + Arabe · demo2' },
+		{ id: 'vps', label: 'Injection VPS · 5 canaux' }
+	] as const;
 
 	const total = $derived(s?.da_total ?? 0);
 	const validated = $derived(s?.da_approved ?? 0);
@@ -70,6 +87,18 @@
 				<button class="link" onclick={onRun} disabled={running}>{running ? 'Rapprochement…' : 'Relancer'}</button>
 			</div>
 		{/if}
+		<div class="seedbar" aria-label="Jeux de données de démonstration">
+			<span class="seedlbl">Jeux synthétiques :</span>
+			{#each SEEDS as seed (seed.id)}
+				<button
+					class={['seedbtn', { on: activeSeed === seed.id }]}
+					onclick={() => onLoadSet(seed.id)}
+					disabled={running}
+				>
+					{seed.label}
+				</button>
+			{/each}
+		</div>
 	</div>
 
 	<div class="visual" aria-hidden={!s}>
@@ -195,6 +224,38 @@
 	}
 	.link:hover {
 		color: #f4f4f6;
+	}
+	.seedbar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.45rem;
+		margin-top: 1rem;
+	}
+	.seedlbl {
+		font-size: 0.78rem;
+		color: #a9a9c2;
+		margin-right: 0.2rem;
+	}
+	.seedbtn {
+		border: 1px solid rgb(255 255 255 / 16%);
+		background: rgb(255 255 255 / 5%);
+		color: #cfcfe0;
+		font-size: 0.8rem;
+		font-weight: 500;
+		padding: 0.28rem 0.65rem;
+		border-radius: 999px;
+		cursor: pointer;
+		transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+	}
+	.seedbtn:hover {
+		background: rgb(255 255 255 / 12%);
+		color: #f4f4f6;
+	}
+	.seedbtn.on {
+		border-color: #fbbf24;
+		background: rgb(245 158 11 / 16%);
+		color: #fbbf24;
 	}
 	.ring {
 		position: relative;

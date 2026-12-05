@@ -4,21 +4,30 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use axum::Router;
+use chrono::NaiveDate;
 use http_body_util::BodyExt;
+use matchpay_core::domain::FactInvoice;
+use matchpay_server::workspace::AppState;
 use serde_json::{json, Value};
+use std::sync::Arc;
 use tower::ServiceExt;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
-fn app() -> Router {
+fn app_with_state() -> (Router, Arc<AppState>) {
     let nonce = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_nanos();
     let db = std::env::temp_dir().join(format!("matchpay_api_{}_{nonce}.db", std::process::id()));
-    matchpay_server::app(root(), db).unwrap()
+    let state = AppState::new(root(), &db).unwrap();
+    (matchpay_server::api::router(state.clone()), state)
+}
+
+fn app() -> Router {
+    app_with_state().0
 }
 
 async fn response(
@@ -63,14 +72,14 @@ async fn json_response(
 
 #[tokio::test]
 async fn complete_demo_review_export_flow() {
-    let app = app();
+    let (app, state) = app_with_state();
     let (status, health) = json_response(&app, "GET", "/api/health", None).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(health["external_calls"], false);
     assert_eq!(health["model"], true);
     assert_eq!(health["profiles"], json!(["generic_csv", "semicolon_fr"]));
     let (_, openapi) = json_response(&app, "GET", "/api/openapi.json", None).await;
-    assert_eq!(openapi["paths"].as_object().unwrap().len(), 40);
+    assert_eq!(openapi["paths"].as_object().unwrap().len(), 43);
 
     let (status, error) =
         json_response(&app, "POST", "/api/run", Some(json!({"user":"comptable"}))).await;
@@ -127,6 +136,64 @@ async fn complete_demo_review_export_flow() {
     assert_eq!(status, StatusCode::OK, "{changed}");
     assert_eq!(changed["status"], "changed");
     assert_eq!(changed["method"], "human");
+
+    // Duplicate IDs must not each pass the individual residual check and over-commit I2.
+    let (_, before_duplicate) =
+        json_response(&app, "GET", &format!("/api/lines/{line_id}"), None).await;
+    let duplicate = json!({
+        "action": "change", "user": "comptable", "customer_key": customer_key,
+        "allocations": [
+            {"invoice_no": invoice_no, "amount": amount},
+            {"invoice_no": invoice_no, "amount": amount}
+        ]
+    });
+    let (status, _) = json_response(
+        &app,
+        "POST",
+        &format!("/api/lines/{line_id}/decision"),
+        Some(duplicate),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (_, after_duplicate) =
+        json_response(&app, "GET", &format!("/api/lines/{line_id}"), None).await;
+    assert_eq!(after_duplicate["status"], before_duplicate["status"]);
+    assert_eq!(
+        after_duplicate["allocations"],
+        before_duplicate["allocations"]
+    );
+
+    // I6 also guards human corrections; automatic allocation is not the only write path.
+    state.workspace().invoices.push(FactInvoice {
+        invoice_no: "FUTURE-REJECT".into(),
+        customer_key: customer_key.to_string(),
+        date: NaiveDate::from_ymd_opt(2099, 1, 1).unwrap(),
+        due_date: NaiveDate::from_ymd_opt(2099, 1, 1).unwrap(),
+        amount: 100,
+        residual: 100,
+        status: "open".into(),
+    });
+    let future_change = json!({
+        "action": "change", "user": "comptable", "customer_key": customer_key,
+        "allocations": [{"invoice_no": "FUTURE-REJECT", "amount": 1.0}]
+    });
+    let (status, future_error) = json_response(
+        &app,
+        "POST",
+        &format!("/api/lines/{line_id}/decision"),
+        Some(future_change),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert!(future_error["detail"]
+        .as_str()
+        .unwrap()
+        .contains("after the payment"));
+    state
+        .workspace()
+        .invoices
+        .retain(|invoice| invoice.invoice_no != "FUTURE-REJECT");
+
     let mut excessive = change;
     excessive["allocations"][0]["amount"] = json!(invoice["available"].as_f64().unwrap() + 1e9);
     let (status, _) = json_response(

@@ -8,6 +8,8 @@
 	import DecisionPanel from '#lib/components/DecisionPanel.svelte';
 	import ProofPanel from '#lib/components/ProofPanel.svelte';
 	import DashHero from '#lib/components/DashHero.svelte';
+	import EngineLogStrip from '#lib/components/EngineLogStrip.svelte';
+	import VpsHighlightCard from '#lib/components/VpsHighlightCard.svelte';
 	import { guide } from '#lib/guide.svelte.js';
 	import type { PageProps } from './$types';
 
@@ -63,6 +65,20 @@
 		}
 	}
 
+	async function loadSet(id: string) {
+		running = true;
+		try {
+			await api.importDemo(id);
+			const r = await api.run(session.role.id);
+			await refreshAll();
+			toasts.push(`Jeu « ${id} » chargé : ${r.payments} paiements rapprochés en ${r.run_seconds} s`);
+		} catch (e) {
+			toasts.push(e instanceof ApiError ? e.message : 'Échec du chargement', 'error');
+		} finally {
+			running = false;
+		}
+	}
+
 	const OUT: Record<string, string> = {
 		customer_payment: 'paiements clients',
 		fee: 'frais',
@@ -96,7 +112,7 @@
 		<p class="muted">Lancez <code>make demo</code> dans le dossier du projet, puis rechargez cette page.</p>
 	</section>
 {:else}
-	<DashHero {st} {s} {step} {running} onDemo={startDemo} onRun={run} onGuide={() => guide.start()} />
+	<DashHero {st} {s} {step} {running} onDemo={startDemo} onLoadSet={loadSet} onRun={run} onGuide={() => guide.start()} />
 
 	{#if s && data.lines.length}
 		<DecisionPanel lines={data.lines} ledger={data.ledger} />
@@ -104,7 +120,11 @@
 	{#if s && data.proof && data.proof.payments > 0}
 		<ProofPanel proof={data.proof} />
 	{/if}
+	{#if data.vpsProof?.available}
+		<VpsHighlightCard vps={data.vpsProof} {running} onLoadVps={() => loadSet('vps')} />
+	{/if}
 	{#if s}
+		<EngineLogStrip summary={s} processes={data.processes} ledger={data.ledger} engineLogs={data.engineLogs} />
 		{#if data.ledger}
 			{@const t = data.ledger.totals}
 			<section class="card pad money" aria-label="Bilan monétaire">

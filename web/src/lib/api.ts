@@ -189,7 +189,169 @@ export interface DemoProof {
 	da_total: number;
 	rule_only: { lines: number; da: number };
 	matchpay: { proposed: number; da_proposed: number; confident: number; da_confident: number };
-	truth: null | { dataset: string; rule: { n: number; correct: number }; confident: { n: number; correct: number }; review_top: { n: number; correct: number }; note: string };
+	truth: null | {
+		dataset: string;
+		rule: { n: number; correct: number };
+		confident: { n: number; correct: number };
+		review_top: { n: number; correct: number };
+		exact?: { n: number; correct: number };
+		note: string;
+	};
+}
+
+export interface VpsChannelFile {
+	name: string;
+	bytes: number;
+	sha256: string;
+}
+export interface VpsChannel {
+	id: string;
+	label: string;
+	description: string;
+	files: VpsChannelFile[];
+}
+export interface VpsScanCandidate extends ScanCandidate {
+	sha256: string;
+	duplicate_of: string;
+	triage_status: 'approved' | 'duplicate_overridden' | 'decoy_refused' | 'rejected';
+}
+export interface VpsVerificationRow {
+	row: number;
+	date: string;
+	amount: number;
+	label: string;
+	customer_key: string | null;
+	customer_name: string | null;
+	invoices: string[];
+	expected_invoices: string[];
+	band: Band | null;
+	method: string | null;
+	confidence: number | null;
+	verdict: 'OK' | 'MISMATCH' | 'MISSING';
+	highlight: string;
+}
+export interface VpsLogStep {
+	step: string;
+	time: string;
+	title: string;
+	lines: string[];
+}
+export interface VpsProof {
+	available: boolean;
+	meta?: {
+		host: string;
+		port: number;
+		user: string;
+		node: string;
+		remote_base: string;
+		stamp: string;
+		scan_seconds: number;
+		run_seconds: number;
+		ledger_ok: boolean;
+		matched_ok: number;
+		matched_total: number;
+		files_remote: number;
+		files_scanned: number;
+		ingestible_count: number;
+		approved_count: number;
+		rejected_count: number;
+		ingested_counts?: { lines?: number; invoices?: number; customers?: number };
+	};
+	channels?: VpsChannel[];
+	scan_candidates?: VpsScanCandidate[];
+	verification_rows?: VpsVerificationRow[];
+	audit?: AuditRow[];
+	log_steps?: VpsLogStep[];
+}
+
+export interface BiTables {
+	loaded: boolean;
+	ran: boolean;
+	kpis: {
+		confident_rate: number;
+		unapplied_ratio: number;
+		unapplied_da: number;
+		matched_da: number;
+		total_credits_da: number;
+		invoices_touched: number;
+		invoices_closed_if_all_approved: number;
+		ledger_ok: boolean;
+		violations_count: number;
+		lineage_batches: number;
+		customers_count: number;
+		lines_count: number;
+		invoices_count: number;
+	};
+	tables: {
+		fact_payment_match: {
+			line_id: string;
+			row: number;
+			date: string;
+			amount: number;
+			label: string;
+			customer_key: string | null;
+			customer_name: string | null;
+			invoices: string[];
+			method: string | null;
+			confidence: number | null;
+			band: Band;
+			status: Status;
+			config_version: string;
+		}[];
+		fact_invoice: {
+			invoice_no: string;
+			customer_key: string;
+			customer_name: string | null;
+			residual_before: number;
+			committed: number;
+			reserved: number;
+			reversed: number;
+			residual_after: number;
+			status: string;
+		}[];
+		dim_customer: {
+			customer_key: string;
+			name: string;
+			aliases: string[];
+			ref: string;
+			open_invoices: number;
+		}[];
+		fact_bank_line: {
+			line_id: string;
+			row: number;
+			date: string;
+			amount: number;
+			line_type: string;
+			label: string;
+			label_clean: string;
+			cheque_no: string;
+		}[];
+		meta_lineage: {
+			batch: string;
+			kind: string;
+			source: string;
+			file_hash: string;
+			profile: string;
+			records: number;
+			imported_at: string;
+			checks: Record<string, unknown>;
+		}[];
+	};
+}
+
+export interface EngineLogs {
+	trace: TraceStep[];
+	summary: {
+		ran_at: string | null;
+		run_seconds: number | null;
+		config_version: string;
+		source: string | null;
+		profile: string | null;
+		ledger_ok: boolean | null;
+		violations: string[];
+	};
+	audit: AuditRow[];
+	ai_jobs: Job[];
 }
 
 // ---- Enterprise platform (Rust backend only; the Python reference answers 404) ----
@@ -393,6 +555,9 @@ export const api = {
 		call<AppStatus>(fetch, 'sources/approve', json(body)),
 	exportUrl: (kind: string, user: string) => `/api/export/${kind}?user=${encodeURIComponent(user)}`,
 	proof: (f: Fetch = fetch) => optional<DemoProof>(f, 'demo/proof'),
+	vpsProof: (f: Fetch = fetch) => optional<VpsProof>(f, 'vps/proof'),
+	biTables: (f: Fetch = fetch) => optional<BiTables>(f, 'bi/tables'),
+	engineLogs: (f: Fetch = fetch) => optional<EngineLogs>(f, 'engine/logs'),
 	// Enterprise platform (null = this backend does not offer it).
 	gate: (f: Fetch = fetch) => optional<GateState>(f, 'gate/manifest'),
 	gateScan: (user: string) => call<{ manifest: Manifest; jobs: { job_id: string; job_type: string }[] }>(fetch, 'gate/scan', json({ user })),

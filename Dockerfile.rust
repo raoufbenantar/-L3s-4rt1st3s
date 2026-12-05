@@ -23,9 +23,11 @@ ENV MATCHPAY_ROOT=/app \
 COPY config/ config/
 COPY models/bank_match.json models/bank_match.json
 COPY eval/results.json eval/results.json
+COPY eval/vps/ eval/vps/
 COPY data/demo/ data/demo/
 COPY data/demo2/ data/demo2/
 COPY data/inbox/ data/inbox/
+COPY data/vps-inbox/ data/vps-inbox/
 COPY --from=web /web/build web/build
 COPY --from=backend /src/backend/target/release/matchpay /usr/local/bin/matchpay
 RUN useradd -m matchpay && chown -R matchpay /app

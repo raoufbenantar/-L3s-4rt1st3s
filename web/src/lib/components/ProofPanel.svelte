@@ -26,11 +26,24 @@
 	</div>
 	{#if proof.truth}
 		<div class="truth">
+			{#if proof.truth.exact}
+				<div class="exact">
+					<strong class="num">{proof.truth.exact.correct} / {proof.truth.exact.n}</strong>
+					<span>lignes conformes à la vérité terrain (client + factures + hors client)</span>
+				</div>
+			{/if}
 			<div><strong class="num">{proof.truth.confident.correct} / {proof.truth.confident.n}</strong><span>propositions confiantes correctes</span></div>
 			<div><strong class="num">{proof.truth.review_top.correct} / {proof.truth.review_top.n}</strong><span>« à vérifier » : la meilleure proposition est juste, d’où la validation humaine</span></div>
 			<div><strong class="num">{proof.truth.rule.correct} / {proof.truth.rule.n}</strong><span>règle n° de facture : elle gagne quand la facture est citée, donc elle passe en premier</span></div>
 		</div>
-		<p class="note muted">Comparé à la {proof.truth.note} ({proof.truth.dataset}). Résultats sur un jeu tenu à l’écart : <a href={resolve('/results')}>Preuve IA</a>.</p>
+		<p class="note muted">
+			Comparé à la {proof.truth.note} (<span class="mono">{proof.truth.dataset}</span>).
+			<a href={resolve('/audit')}>Tables BI &amp; journaux</a> ·
+			{#if proof.truth.dataset === 'vps'}
+				<a href={resolve('/import') + '#vps-proof'}>Preuve VPS 5 canaux</a> ·
+			{/if}
+			<a href={resolve('/results')}>Preuve IA (jeu B)</a>
+		</p>
 	{:else}
 		<p class="note muted">Pas de vérité terrain pour ce relevé (vos fichiers) : seule la couverture est affichée.</p>
 	{/if}
@@ -89,6 +102,13 @@
 		padding: 0.8rem 1rem;
 		border-radius: var(--radius-sm);
 		background: var(--surface-2);
+	}
+	.truth .exact {
+		background: var(--match-soft);
+		border: 1px solid color-mix(in srgb, var(--match-fill) 45%, transparent);
+	}
+	.truth .exact strong {
+		color: var(--match);
 	}
 	.truth strong {
 		font-family: var(--font-display);

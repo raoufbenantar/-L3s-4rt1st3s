@@ -1,0 +1,1 @@
+{"payments":8,"by_band":{"confident":8},"by_method":{"rule":4,"model":4},"by_status":{"proposed":8},"da":{"confident":527500.0,"review":0.0,"unmatched":0.0},"da_total":527500.0,"da_approved":0.0,"da_unapplied":527500.0,"events":0,"events_pending":0,"not_customer":2,"ran_at":"2026-12-05T02:12:22","run_seconds":0.02,"config_version":"b7dea65f"}

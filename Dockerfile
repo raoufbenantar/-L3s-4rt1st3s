@@ -19,6 +19,7 @@ COPY models/ models/
 COPY data/demo/ data/demo/
 COPY data/demo2/ data/demo2/
 COPY data/inbox/ data/inbox/
+COPY data/vps-inbox/ data/vps-inbox/
 COPY --from=web /web/build web/build
 RUN useradd -m matchpay && chown -R matchpay /app
 USER matchpay

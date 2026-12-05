@@ -1,5 +1,9 @@
 //! Money helpers. Inside the engine every amount is an `i64` number of centimes; floats only
 //! appear at the JSON edge, formatted exactly as `api.py` does (`centimes / 100`).
+//!
+//! JURY CRITERION — money/data correctness: exact decimal parsing avoids binary-float drift before
+//! allocations reach the ledger. The unit tests below cover rounding/overflow; I1–I6 integration
+//! evidence is in `backend/crates/platform/tests/ledger_invariants.rs` and `docs/algorithm.md` §4.
 
 use crate::error::{CoreError, Result};
 

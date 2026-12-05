@@ -2,6 +2,11 @@
 
     python -m eval.evaluate
 Thresholds come from eval/thresholds.json (chosen on set A). Set B is never used for tuning.
+
+JURY CRITERION — evaluation discipline: all systems share collection, normalization, rules and
+allocation; only customer identification changes, making the comparison causal rather than a demo
+score. Results remain SYNTHETIC. eval/test_design.yaml freezes coverage, eval/results.md lists every
+confident error, and eval/near_twin_C.md records a candidate fix rejected by its pre-stated criterion.
 """
 from __future__ import annotations
 

@@ -48,3 +48,42 @@ async fn proof_matches_python_reference_on_demo() {
     assert_eq!(p["truth"]["review_top"], json!({"n": 82, "correct": 60}));
     assert_eq!(p["truth"]["rule"], json!({"n": 120, "correct": 120}));
 }
+
+#[tokio::test]
+async fn vps_seed_bi_tables_and_engine_logs_work() {
+    let db = std::env::temp_dir().join(format!("mp-vps-{}.db", std::process::id()));
+    let _ = std::fs::remove_file(&db);
+    let app = matchpay_server::app(root(), db).unwrap();
+
+    call(&app, "POST", "/api/import/demo/vps", None).await;
+    call(&app, "POST", "/api/run", Some(json!({"user": "admin"}))).await;
+
+    let proof = call(&app, "GET", "/api/demo/proof", None).await;
+    assert_eq!(proof["payments"], 8);
+    assert_eq!(proof["truth"]["dataset"], "vps");
+    assert_eq!(proof["truth"]["exact"], json!({"n": 10, "correct": 10}));
+
+    let vps = call(&app, "GET", "/api/vps/proof", None).await;
+    assert_eq!(vps["available"], true);
+    assert_eq!(vps["channels"].as_array().map(Vec::len), Some(5));
+    assert_eq!(vps["meta"]["matched_ok"], 10);
+    assert_eq!(vps["meta"]["matched_total"], 10);
+
+    let bi = call(&app, "GET", "/api/bi/tables", None).await;
+    assert_eq!(bi["loaded"], true);
+    assert_eq!(bi["ran"], true);
+    assert_eq!(bi["kpis"]["ledger_ok"], true);
+    assert_eq!(
+        bi["tables"]["fact_payment_match"].as_array().map(Vec::len),
+        Some(10)
+    );
+    assert_eq!(
+        bi["tables"]["dim_customer"].as_array().map(Vec::len),
+        Some(6)
+    );
+
+    let logs = call(&app, "GET", "/api/engine/logs", None).await;
+    assert_eq!(logs["summary"]["ledger_ok"], true);
+    assert!(logs["trace"].as_array().is_some_and(|t| t.len() >= 7));
+    assert!(logs["audit"].as_array().is_some_and(|a| !a.is_empty()));
+}

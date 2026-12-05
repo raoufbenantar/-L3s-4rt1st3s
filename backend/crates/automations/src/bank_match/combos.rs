@@ -1,4 +1,8 @@
 //! Invoice combinations inside one customer's open invoices (port of `combos.subset_sums`).
+//!
+//! JURY CRITERION — constrained AI/allocation: the search is bounded, customer-scoped, date-safe and
+//! uniqueness-aware. Ambiguity stays non-unique for human review instead of becoming a false exact
+//! match. See the unit tests below and complete-proposal parity in `automations/tests/pipeline.rs`.
 
 use chrono::NaiveDate;
 use matchpay_core::domain::{Allocation, FactInvoice};

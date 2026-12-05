@@ -3,9 +3,13 @@ __pycache__/
 *.pyc
 .pytest_cache/
 data/*.db
+data/*.db-shm
+data/*.db-wal
 web/node_modules/
 web/build/
 web/.svelte-kit/
+# Live-test runtime artifacts: synthetic VPS mirror, truth and text/JSON evidence are tracked
+# because the jury UI and parity tests replay them offline. Runtime databases remain excluded.
 # Never commit prospect samples (written consent required; kept out of the repo)
 private/
 samples/
@@ -14,3 +18,5 @@ backend/target/
 # Runtime-generated artifacts (manifest key, synthesized profiles, activated pipelines)
 data/generated/
 docs/brand/**/stills/
+.slim/deepwork/
+release/

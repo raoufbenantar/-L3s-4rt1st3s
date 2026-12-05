@@ -3,6 +3,7 @@
 enabled: true          # kill switch: false = no scan, no read, no import from folders
 roots:
   - data/inbox          # demo inbox (SYNTHETIC): a messy accounting folder
+  - data/vps-inbox      # live-test mirror of the external VPS folder (see eval/vps/; SYNTHETIC too)
 max_depth: 4
 max_files: 500
 max_bytes: 50000000

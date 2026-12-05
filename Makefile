@@ -5,7 +5,7 @@ BIN     := $(VENV)/bin
 PORT    ?= 8000
 CARGO   ?= cargo
 
-.PHONY: help setup data train eval all-eval test web demo serve docker rust-test rust-serve rust-demo docker-rust
+.PHONY: help setup data train eval all-eval test web demo serve docker rust-test rust-serve rust-demo docker-rust jury
 
 help:
 	@echo "make demo      install, build and start MatchPay on http://localhost:$(PORT)"
@@ -16,6 +16,7 @@ help:
 	@echo "make rust-demo build the web app and start the Rust backend"
 	@echo "make rust-test run the complete Rust workspace tests"
 	@echo "make docker-rust run the Rust backend + web app inside Docker"
+	@echo "make jury        build and package the clean binary + source jury ZIP"
 
 $(BIN)/python:
 	$(PY) -m venv $(VENV)
@@ -71,3 +72,7 @@ rust-demo: web rust-serve
 docker-rust:
 	docker build -f Dockerfile.rust -t matchpay-rust .
 	docker run --rm -p $(PORT):8000 matchpay-rust
+
+jury: web
+	cd backend && $(CARGO) build --release -p matchpay-server
+	$(PY) scripts/package_jury.py

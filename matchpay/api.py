@@ -30,10 +30,15 @@ from matchpay.organize.store import Store
 from matchpay.runner import list_processes, run_processes
 from matchpay.collect import discovery
 from matchpay.schema import Allocation, DimCustomer, FactBankLine, FactInvoice, FactPaymentMatch
+from matchpay.vps_proof import build_vps_proof
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
-DEMO_SETS = {"demo": "Grossiste démo — export CSV standard", "demo2": "Second grossiste — export point-virgule, Windows-1256"}
+DEMO_SETS = {
+    "demo": "Grossiste démo, export CSV standard",
+    "demo2": "Second grossiste, export point-virgule, Windows-1256",
+    "vps": "Test live VPS (5 canaux, cp1256 + XLSX, 10 lignes)",
+}
 
 
 class Workspace:
@@ -217,17 +222,31 @@ def processes():
 
 @app.get("/api/datasets")
 def datasets():
-    return [{"id": k, "title": v, "available": (DATA / k / "statement.csv").exists()} for k, v in DEMO_SETS.items()]
+    out = []
+    for k, v in DEMO_SETS.items():
+        if k == "vps":
+            avail = (DATA / "vps-inbox" / "Banque" / "releve_decembre_compte001.csv").exists()
+        else:
+            avail = (DATA / k / "statement.csv").exists()
+        out.append({"id": k, "title": v, "available": avail})
+    return out
 
 
 @app.post("/api/import/demo/{name}")
 def import_demo(name: str):
     if name not in DEMO_SETS:
         raise HTTPException(404, "unknown demo dataset")
-    d = DATA / name
     try:
-        W.load(load_customers(d / "customers.csv"), load_invoices(d / "invoices.csv"),
-               load_statement(d / "statement.csv"), f"{name}/statement.csv (SYNTHETIC)")
+        if name == "vps":
+            d = DATA / "vps-inbox"
+            stmt = load_statement(d / "Banque" / "releve_decembre_compte001.csv")
+            invs = load_invoices(d / "Compta" / "factures_ouvertes.csv")
+            custs = load_customers(discovery.xlsx_to_csv_bytes(d / "Drive" / "Suivi encaissements (2).xlsx"))
+            W.load(custs, invs, stmt, "vps/releve_decembre_compte001.csv (SYNTHETIC)")
+        else:
+            d = DATA / name
+            W.load(load_customers(d / "customers.csv"), load_invoices(d / "invoices.csv"),
+                   load_statement(d / "statement.csv"), f"{name}/statement.csv (SYNTHETIC)")
     except ValidationError as e:
         _err(e)
     return status()
@@ -302,16 +321,44 @@ def demo_proof():
     }
     src = W.meta.get("source") or ""
     name = src.split("/")[0] if src.endswith("(SYNTHETIC)") else ""
-    tf = DATA / name / "truth.csv" if name in DEMO_SETS else None
-    if tf and tf.exists():
-        with open(tf, encoding="utf-8") as f:
-            by_pos = {int(r["position"]): r["customer_key"] for r in csv.DictReader(f)}
-        def score(ls):
-            ok = sum(1 for l in ls if W.matches[l.line_id].customer_key == by_pos.get(l.position))
-            return {"n": len(ls), "correct": ok}
-        review = [l for l in pay if W.matches[l.line_id].band == "review" and W.matches[l.line_id].customer_key]
-        out["truth"] = {"dataset": name, "rule": score(rule), "confident": score(confident), "review_top": score(review),
-                        "note": "vérité synthétique connue pour la démo"}
+    if name == "vps" or "releve_decembre_compte001.csv" in src:
+        tp = ROOT / "eval" / "vps" / "build" / "truth_remote.json"
+        if not tp.exists():
+            tp = ROOT / "eval" / "vps" / "build" / "truth.json"
+        if tp.exists():
+            trows = json.loads(tp.read_text(encoding="utf-8")).get("lines", [])
+            by_row = {int(r["row"]): r for r in trows}
+            def score_vps(ls):
+                ok = sum(1 for l in ls if W.matches[l.line_id].customer_key == (by_row.get(l.position + 2) or {}).get("customer"))
+                return {"n": len(ls), "correct": ok}
+            exact_ok = 0
+            for l in W.lines:
+                t = by_row.get(l.position + 2)
+                m = W.matches.get(l.line_id)
+                if not t or not m:
+                    continue
+                exp_invs = sorted(i[0] for i in (t.get("invoices") or []))
+                got_invs = sorted(a.invoice_no for a in m.allocations)
+                if m.customer_key == t.get("customer") and got_invs == exp_invs:
+                    exact_ok += 1
+            review = [l for l in pay if W.matches[l.line_id].band == "review" and W.matches[l.line_id].customer_key]
+            out["truth"] = {
+                "dataset": "vps", "rule": score_vps(rule), "confident": score_vps(confident),
+                "review_top": score_vps(review),
+                "exact": {"n": len(by_row), "correct": exact_ok},
+                "note": "vérité terrain indépendante du VPS (truth_remote.json)",
+            }
+    else:
+        tf = DATA / name / "truth.csv" if name in DEMO_SETS else None
+        if tf and tf.exists():
+            with open(tf, encoding="utf-8") as f:
+                by_pos = {int(r["position"]): r["customer_key"] for r in csv.DictReader(f)}
+            def score(ls):
+                ok = sum(1 for l in ls if W.matches[l.line_id].customer_key == by_pos.get(l.position))
+                return {"n": len(ls), "correct": ok}
+            review = [l for l in pay if W.matches[l.line_id].band == "review" and W.matches[l.line_id].customer_key]
+            out["truth"] = {"dataset": name, "rule": score(rule), "confident": score(confident), "review_top": score(review),
+                            "note": "vérité synthétique connue pour la démo"}
     return out
 
 
@@ -398,10 +445,16 @@ def decide(line_id: str, d: DecisionIn):
         if not d.customer_key or d.customer_key not in W.customers:
             raise HTTPException(400, "unknown customer")
         allocs = []
+        seen_invoices = set()
         for a in d.allocations or []:
+            if a.invoice_no in seen_invoices:
+                raise HTTPException(400, f"invoice {a.invoice_no} is duplicated in this correction")
+            seen_invoices.add(a.invoice_no)
             inv = next((i for i in W.invoices if i.invoice_no == a.invoice_no), None)
             if inv is None or inv.customer_key != d.customer_key:
                 raise HTTPException(400, f"invoice {a.invoice_no} does not belong to this customer")
+            if inv.date > l.date:
+                raise HTTPException(400, f"invoice {a.invoice_no} was issued after the payment date")
             cents = round(a.amount * 100)
             if cents <= 0 or cents > W.available(a.invoice_no, line_id):
                 raise HTTPException(400, f"amount on {a.invoice_no} exceeds what is still open")
@@ -500,6 +553,129 @@ def results():
     r = json.loads(p.read_text())
     slim = {k: {"overall": v["overall"], "no_reference": v["no_reference"], "by_kind": v["by_kind"]} for k, v in r["results"].items()}
     return {"set": r["set"], "thresholds": r["thresholds"], "n": r["n_payment_lines"], "systems": slim}
+
+
+@app.get("/api/vps/proof")
+def vps_proof():
+    return build_vps_proof(ROOT)
+
+
+@app.get("/api/bi/tables")
+def bi_tables():
+    lineage = W.store.lineage_rows()
+    L = reconcile(W.lines, W.invoices, W.matches) if W.matches else None
+    pay = [l for l in W.lines if W.matches.get(l.line_id) and W.matches[l.line_id].band not in ("not_customer", "event")]
+    confident_n = sum(1 for l in pay if W.matches[l.line_id].band == "confident")
+    credits = L.totals["credits"] if L else sum(l.amount for l in W.lines if l.amount > 0)
+    unapplied = L.totals["unapplied"] if L else credits
+    matched_cents = (L.totals["allocated_committed"] + L.totals["allocated_reserved"]) if L else 0
+
+    inv_open_counts: dict[str, int] = {}
+    for inv in W.invoices:
+        if inv.residual > 0:
+            inv_open_counts[inv.customer_key] = inv_open_counts.get(inv.customer_key, 0) + 1
+
+    fact_payment_match = []
+    for l in W.lines[:60]:
+        m = W.matches.get(l.line_id)
+        if not m:
+            continue
+        c = W.customers.get(m.customer_key) if m.customer_key else None
+        fact_payment_match.append({
+            "line_id": l.line_id, "row": l.position + 2, "date": l.date.isoformat(),
+            "amount": l.amount / 100, "label": l.label_raw,
+            "customer_key": m.customer_key, "customer_name": c.name if c else None,
+            "invoices": [a.invoice_no for a in m.allocations],
+            "method": m.method, "confidence": m.confidence, "band": m.band,
+            "status": m.status, "config_version": m.config_version,
+        })
+
+    if L is not None:
+        fact_invoice = [
+            {
+                "invoice_no": i.invoice_no, "customer_key": i.customer_key,
+                "customer_name": W.customers[i.customer_key].name if i.customer_key in W.customers else None,
+                "residual_before": i.residual_before / 100, "committed": i.committed / 100,
+                "reserved": i.reserved / 100, "reversed": i.reversed / 100,
+                "residual_after": i.residual_after / 100,
+                "status": "soldée" if i.residual_if_all_approved == 0 else ("partielle" if i.reserved + i.committed > 0 else "ouverte"),
+            }
+            for i in L.invoices[:80]
+        ]
+    else:
+        fact_invoice = [
+            {
+                "invoice_no": i.invoice_no, "customer_key": i.customer_key,
+                "customer_name": W.customers[i.customer_key].name if i.customer_key in W.customers else None,
+                "residual_before": i.residual / 100, "committed": 0.0,
+                "reserved": 0.0, "reversed": 0.0, "residual_after": i.residual / 100,
+                "status": i.status,
+            }
+            for i in W.invoices[:80]
+        ]
+
+    dim_customer = [
+        {
+            "customer_key": c.customer_key, "name": c.name, "aliases": c.aliases,
+            "ref": c.ref, "open_invoices": inv_open_counts.get(c.customer_key, 0),
+        }
+        for c in list(W.customers.values())[:80]
+    ]
+
+    fact_bank_line = [
+        {
+            "line_id": l.line_id, "row": l.position + 2, "date": l.date.isoformat(),
+            "amount": l.amount / 100, "line_type": l.line_type,
+            "label": l.label_raw, "label_clean": l.label_clean, "cheque_no": l.cheque_no,
+        }
+        for l in W.lines[:60]
+    ]
+
+    return {
+        "loaded": bool(W.lines),
+        "ran": bool(W.matches),
+        "kpis": {
+            "confident_rate": (confident_n / len(pay)) if pay else 0.0,
+            "unapplied_ratio": (unapplied / credits) if credits > 0 else 0.0,
+            "unapplied_da": unapplied / 100,
+            "matched_da": matched_cents / 100,
+            "total_credits_da": credits / 100,
+            "invoices_touched": L.totals["invoices_touched"] if L else 0,
+            "invoices_closed_if_all_approved": L.totals["invoices_closed_if_all_approved"] if L else 0,
+            "ledger_ok": L.ok if L else True,
+            "violations_count": len(L.violations) if L else 0,
+            "lineage_batches": len(lineage),
+            "customers_count": len(W.customers),
+            "lines_count": len(W.lines),
+            "invoices_count": len(W.invoices),
+        },
+        "tables": {
+            "fact_payment_match": fact_payment_match,
+            "fact_invoice": fact_invoice,
+            "dim_customer": dim_customer,
+            "fact_bank_line": fact_bank_line,
+            "meta_lineage": lineage,
+        },
+    }
+
+
+@app.get("/api/engine/logs")
+def engine_logs(n: int = 100):
+    L = reconcile(W.lines, W.invoices, W.matches) if W.matches else None
+    return {
+        "trace": W.meta.get("trace", []),
+        "summary": {
+            "ran_at": W.meta.get("ran_at"),
+            "run_seconds": W.meta.get("run_seconds"),
+            "config_version": W.cfg_version,
+            "source": W.meta.get("source"),
+            "profile": W.meta.get("profile"),
+            "ledger_ok": L.ok if L else None,
+            "violations": L.violations if L else [],
+        },
+        "audit": W.store.audit_tail(n),
+        "ai_jobs": [],
+    }
 
 
 # ------------------------------------------------------------------------- static web app (SPA)

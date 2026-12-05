@@ -10,6 +10,7 @@ use matchpay_collect::csv_loader::{
     load_customers, load_customers_bytes, load_invoices, load_invoices_bytes, load_statement,
     load_statement_bytes,
 };
+use matchpay_collect::excel::{xlsx_to_csv_bytes, Source as ExcelSource};
 use serde_json::{json, Value};
 
 use super::nonempty;
@@ -17,12 +18,13 @@ use crate::error::{ApiError, ApiResult, ServerError};
 use crate::views::status;
 use crate::workspace::AppState;
 
-const DEMO_SETS: [(&str, &str); 2] = [
-    ("demo", "Grossiste démo — export CSV standard"),
+const DEMO_SETS: [(&str, &str); 3] = [
+    ("demo", "Grossiste démo, export CSV standard"),
     (
         "demo2",
-        "Second grossiste — export point-virgule, Windows-1256",
+        "Second grossiste, export point-virgule, Windows-1256",
     ),
+    ("vps", "Test live VPS (5 canaux, cp1256 + XLSX, 10 lignes)"),
 ];
 
 pub(super) fn routes() -> Router<Arc<AppState>> {
@@ -35,11 +37,26 @@ pub(super) fn routes() -> Router<Arc<AppState>> {
 async fn datasets(State(state): State<Arc<AppState>>) -> Json<Value> {
     Json(json!(DEMO_SETS
         .iter()
-        .map(|(id, title)| json!({
-            "id": id,
-            "title": title,
-            "available": state.root.join("data").join(id).join("statement.csv").exists(),
-        }))
+        .map(|(id, title)| {
+            let available = if *id == "vps" {
+                state
+                    .root
+                    .join("data/vps-inbox/Banque/releve_decembre_compte001.csv")
+                    .exists()
+            } else {
+                state
+                    .root
+                    .join("data")
+                    .join(id)
+                    .join("statement.csv")
+                    .exists()
+            };
+            json!({
+                "id": id,
+                "title": title,
+                "available": available,
+            })
+        })
         .collect::<Vec<_>>()))
 }
 
@@ -50,17 +67,33 @@ async fn import_demo(
     if !DEMO_SETS.iter().any(|(id, _)| *id == name) {
         return Err(ServerError::NotFound("unknown demo dataset".into()).into());
     }
-    let directory = state.root.join("data").join(&name);
-    let customers = load_customers(&directory.join("customers.csv"))?;
-    let invoices = load_invoices(&directory.join("invoices.csv"))?;
-    let statement = load_statement(&directory.join("statement.csv"), None)?;
+    let (customers, invoices, statement, source) = if name == "vps" {
+        let dir = state.root.join("data/vps-inbox");
+        let xlsx_path = dir.join("Drive/Suivi encaissements (2).xlsx");
+        let csv_bytes = xlsx_to_csv_bytes(ExcelSource::Path(&xlsx_path))?;
+        let customers = load_customers_bytes(&csv_bytes)?;
+        let invoices = load_invoices(&dir.join("Compta/factures_ouvertes.csv"))?;
+        let statement = load_statement(&dir.join("Banque/releve_decembre_compte001.csv"), None)?;
+        (
+            customers,
+            invoices,
+            statement,
+            "vps/releve_decembre_compte001.csv (SYNTHETIC)".to_string(),
+        )
+    } else {
+        let directory = state.root.join("data").join(&name);
+        let customers = load_customers(&directory.join("customers.csv"))?;
+        let invoices = load_invoices(&directory.join("invoices.csv"))?;
+        let statement = load_statement(&directory.join("statement.csv"), None)?;
+        (
+            customers,
+            invoices,
+            statement,
+            format!("{name}/statement.csv (SYNTHETIC)"),
+        )
+    };
     let mut workspace = state.workspace();
-    workspace.load(
-        customers,
-        invoices,
-        statement,
-        &format!("{name}/statement.csv (SYNTHETIC)"),
-    )?;
+    workspace.load(customers, invoices, statement, &source)?;
     Ok(Json(status(&workspace)))
 }
 

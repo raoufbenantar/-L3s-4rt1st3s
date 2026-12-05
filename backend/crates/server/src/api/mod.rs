@@ -14,6 +14,7 @@ mod review;
 mod sources;
 mod system;
 mod telemetry;
+mod vps;
 
 use std::sync::Arc;
 
@@ -39,6 +40,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .merge(review::routes())
         .merge(evidence::routes())
         .merge(demo::routes())
+        .merge(vps::routes())
         .merge(gate::routes())
         .merge(catalog::routes())
         .merge(jobs::routes())
@@ -71,7 +73,7 @@ async fn api_not_found() -> ApiError {
 }
 
 async fn openapi() -> Json<Value> {
-    const ROUTES: [(&str, &str); 40] = [
+    const ROUTES: [(&str, &str); 43] = [
         ("/api/health", "get"),
         ("/api/sources/state", "get"),
         ("/api/sources/switch", "post"),
@@ -94,7 +96,10 @@ async fn openapi() -> Json<Value> {
         ("/api/audit", "get"),
         ("/api/quality", "get"),
         ("/api/results", "get"),
+        ("/api/bi/tables", "get"),
+        ("/api/engine/logs", "get"),
         ("/api/demo/proof", "get"),
+        ("/api/vps/proof", "get"),
         ("/api/gate/manifest", "get"),
         ("/api/gate/scan", "post"),
         ("/api/gate/approve", "post"),

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import GatePanel from '#lib/components/GatePanel.svelte';
+	import VpsOperationPanel from '#lib/components/VpsOperationPanel.svelte';
 	import { api, ApiError, type Scan, type ScanCandidate } from '#lib/api.js';
 	import { getSession } from '#lib/session.svelte.js';
 	import { toasts } from '#lib/toast.svelte.js';
@@ -193,6 +194,10 @@
 </section>
 
 <div class="gate-slot"><GatePanel /></div>
+
+{#if data.vpsProof?.available}
+	<VpsOperationPanel vps={data.vpsProof} busy={busy === 'vps'} onLoadVps={() => demo('vps')} />
+{/if}
 
 {#if error}
 	<div class="alert" role="alert">

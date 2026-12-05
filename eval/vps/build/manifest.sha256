@@ -1,0 +1,10 @@
+d636a5461fb93fe6c45dbc7c12adbe2fb6a4724c0934e1a0161fb10793f4beba  portal/portal.csv  channel=curl  bytes=157
+84645b873d536be6c7da00cd7f23733ab3fa0fe75dd3a9068bcb9fcf9930fec1  remote_gen.py  channel=ssh-python  bytes=1672
+68b44d5258df68c97432dccc2a6d5ce5a9842557fbba0a8b995128dc70db51f3  rsync/Drive/.~sync.tmp  channel=rsync  bytes=17
+1b03f2267d5ffd3562960b272268a255fc63a94d34ecdae90890f6c335660285  rsync/Drive/Suivi encaissements (2).xlsx  channel=rsync  bytes=5146
+ac14bd93ec6eab62ab18bb561a5f0db38ff3aa7e6745dc7bb3fa29cb7cd25ecb  rsync/Drive/readme_sync.md  channel=rsync  bytes=55
+ad4abfe8d6c3aa6e286bed7edb0172269e5cfa30a9d3da9ba573ff691d1cf8e4  scp/Banque/releve_decembre_compte001.csv  channel=scp  bytes=679
+6b396b7b0735ce3dc1044b27d78a83eaa3f40a3f786f31a3ac22faa722718c96  scp/Compta/factures_ouvertes.csv  channel=scp  bytes=709
+ad4abfe8d6c3aa6e286bed7edb0172269e5cfa30a9d3da9ba573ff691d1cf8e4  sftp/Banque/releve_decembre_compte001 - copie.csv  channel=sftp  bytes=679
+b29f1f7fc2b88f073def0f7becd43123fe23a050f10532aba558096de4369cc8  sftp/Compta/clients_master.csv  channel=sftp  bytes=306
+d8a6828331bcee020b1763e2fb30084aa9ae91b29316747aece0e79169112e8c  truth.json  channel=meta  bytes=1940

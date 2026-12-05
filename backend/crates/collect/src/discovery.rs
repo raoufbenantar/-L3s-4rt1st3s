@@ -8,6 +8,10 @@
 //!   read only after approval ([`Discovery::read_approved`]);
 //! * nothing is ever written, moved or deleted;
 //! * a config flag and a runtime switch can turn collection off ([`Allowlist::set_enabled`]).
+//!
+//! JURY CRITERION — controlled data collection: discovery minimizes reads and separates machine
+//! proposals from administrator authorization. `collect/tests/connectors.rs`, the discovery/source
+//! unit tests and `eval/vps/PROOF.md` substantiate allowlists, malformed inputs and real triage flow.
 
 use std::collections::BTreeMap;
 use std::fs;

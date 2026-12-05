@@ -44,6 +44,15 @@
 	--header-muted: #a9a9c2;
 	--header-accent: #a78bfa;
 
+	/* Midnight telemetry & engine log console (v2 Midnight harmony) */
+	--console-bg: #0a0b1c;
+	--console-surface: #131433;
+	--console-border: #2a2b55;
+	--console-text: #ececf4;
+	--console-muted: #9b9cba;
+	--console-amber: #fbbf24;
+	--console-violet: #a78bfa;
+
 	--radius: 14px;
 	--radius-sm: 9px;
 	/* motion tokens (ui-ux-pro-max: no single duration for everything) */

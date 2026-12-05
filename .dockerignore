@@ -8,3 +8,15 @@ data/dev_A
 data/test_B
 **/__pycache__
 .git
+.slim
+.superpowers
+.pytest_cache
+release
+private
+samples
+data/generated
+data/matchpay.db*
+eval/vps/logs/*.db
+docs/brand
+marketing.pdf
+**/*.pyc
