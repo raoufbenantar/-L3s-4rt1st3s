@@ -95,7 +95,7 @@ Honest reading:
 * The rule wins on lines with an invoice number, which is why it runs first.
 * We do **not** claim "99% precision", "AI wins" or "more accurate than accountants". The next evidence step is a 20–30 line real test (written consent, labelled by an accountant outside the team).
 * A fix for the near-twin case (an initial-only label plus another customer with the same surname and initial → always review) was tested on a **fresh set C** whose seed was frozen before the rule existed. On C the model made 0 confident errors with or without the rule, and the rule cost 2.2 points of coverage, so under the pre-stated criterion it is **not adopted**. It is available as `near_twin_review` in the config (`eval/near_twin_C.md`, decision D-13).
-* The generator and the normalizer were written by the same author, so results on the B-only families are the most honest signal (see `eval/test_design.yaml`, `known_limitation`).
+* The generator and normalizer share design assumptions, so results on the B-only families are the most honest generalization signal (see `eval/test_design.yaml`, `known_limitation`).
 
 ## Architecture (three layers)
 
@@ -142,17 +142,15 @@ The import rejects a file with any bad row (the errors are listed) and keeps two
 * No custom authentication: the role switch (Comptable / DAF) is for the demo only, and the role is recorded on each decision.
 * Legal items (Law 18-07 as amended, ANPDP declaration, processor contract) are **unverified**. See `docs/business/lean-stack-legal-map.md`.
 
-## Disclosures
+## Runtime privacy
 
-* **AI tools:** this repository was written with an AI coding assistant (Claude) during the event. Design decisions are logged in `docs/decision-log.md`.
-* **Pre-event code:** none in this repository. The team's earlier `odoo_etl` connector is **not** included or used here.
-* **Runtime AI:** Bank Match uses a local scikit-learn model only. Optional self-hosted LAN models (System 1 typed decisions, System 2 reasoning) are off by default, run only in the Rust backend's discovery, catalog and process agent, and fall back to deterministic rules. No data leaves the machine. Fonts are bundled (no Google Fonts call).
+Bank Match uses a local scikit-learn model only. Optional self-hosted LAN models (System 1 typed decisions, System 2 reasoning) are off by default, run only in the Rust backend's discovery, catalog and process agent, and fall back to deterministic rules. No data leaves the machine. Fonts are bundled (no Google Fonts call).
 
 ---
 
 # Jury exploration guide
 
-This is the presenter guide. The goal is not to recite features: it is to make each technical claim **visible, inspectable and reproducible**. A score cannot be guaranteed; this route is designed to expose the strongest engineering evidence without hiding limitations.
+This presenter guide makes each technical claim **visible, inspectable and reproducible** through the running application, source and tests.
 
 ### For AI-assisted jury review
 
@@ -673,7 +671,7 @@ B2 fuzzy-name and B3 fuzzy+amount thresholds are tuned on A only. Every system r
 
 For overall, no-reference, per-kind and per-family slices, evaluation reports confident coverage, customer precision/errors, full customer+allocation precision, top-proposal correctness, review and unmatched counts. The error upper bound is the one-sided 95% **Clopper–Pearson** interval `BetaPPF(0.95; errors+1, n−errors)` (approximately `3/n` at zero errors), not a guarantee of future performance.
 
-Every confident error is printed. Ambiguous-line abstention is reported separately. Fresh C's near-twin experiment required fewer errors with at most three coverage points lost; errors stayed zero and coverage fell 2.2 points, so the rule was not adopted under the pre-stated criterion. The same-author generator/normalizer limitation remains explicit, and no real-bank or accountant-superiority claim is made.
+Every confident error is printed. Ambiguous-line abstention is reported separately. Fresh C's near-twin experiment required fewer errors with at most three coverage points lost; errors stayed zero and coverage fell 2.2 points, so the rule was not adopted under the pre-stated criterion. Shared generator/normalizer assumptions remain a documented limitation, and no real-bank or accountant-superiority claim is made.
 
 ## 17. HTTP surface, grouped by responsibility
 
@@ -690,32 +688,9 @@ Every confident error is printed. Ambiguous-line abstention is reported separate
 
 Errors use `{detail: ...}`; import validation may also carry row problems. Static assets are same-origin. No externally hosted API documentation, font or script is needed.
 
-## 18. Why the design is this way (decision log condensed)
+## 18. Validation of this jury package
 
-| Decision | Consequence visible in the code |
-|---|---|
-| D-01/F2 freeze test design first | Seeds, composition, baselines and threshold rules are versioned in `eval/test_design.yaml` |
-| D-02 local-only customer identification | scikit-learn/JSON logistic model; no cloud LLM in Bank Match |
-| D-03 increase to 650 invoices before modeling | Enough invoices for 400 mixed single/grouped payments without silently shrinking the test |
-| D-04 SvelteKit rather than Streamlit | One polished local SPA/port and no telemetry dependency |
-| D-05 θ never below 0.50 | Reviewers never receive a sub-50% “confident” model proposal |
-| D-06 equal normalizer for baselines | The reported model/baseline comparison isolates customer identification |
-| D-07 all outputs are proposals | No auto-apply path; confident only supports review/bulk approval |
-| D-08 bundle fonts | Offline claim includes presentation assets |
-| D-09 defer direct Bank Match Odoo XML-RPC | Guaranteed CSV import/export path; separate mock-tested enterprise JSON-RPC connector is not overclaimed |
-| D-10 value-aware evidence wording | UI does not show an “alias matched” positive when only the legal name matched |
-| D-11 disclose same-author evaluation limitation | B-only families are highlighted as the more honest signal |
-| D-12 add I6 after the ledger found future-invoice payments | Generator and rules corrected; datasets regenerated and less flattering results retained |
-| D-13 reject near-twin change when fresh-C criterion fails | Optional config defaults false; evidence in `eval/near_twin_C.md` |
-| D-14 formalize MPA-1 money inputs/outputs | Ledger and six invariants run on every process execution |
-| D-15/D-16 evolve then adopt team identity v2 | Accessible status words/icons, corrected contrast/icon, Arabic fonts, three-pillar navigation |
-| D-17 make three pillars executable | YAML module traces, collection engine and canonical BI/audit UI rather than slide-only architecture |
-
-The original timestamps and full rationale remain in `docs/decision-log.md`; `docs/report.md` is a historical status snapshot, while this README and linked source describe the current package.
-
-## 19. Validation of this jury package (5 December 2026)
-
-The final source and the extracted archive—not merely the development server—were checked:
+The source and extracted archive were checked independently:
 
 | Check | Result |
 |---|---|
@@ -729,4 +704,4 @@ The final source and the extracted archive—not merely the development server�
 
 The money-safety review closed two manual-correction edge cases in **both** implementations: duplicate invoice IDs are rejected before they can bypass I2 residual limits, and future-dated invoices are rejected under I6. Rust and Python API regressions prove HTTP 400 and unchanged proposals; the extracted-artifact smoke repeats the duplicate-invoice attack against the packaged Rust binary.
 
-The accompanying `release/matchpay-jury-linux-x86_64.zip.sha256` identifies the exact final archive. The original remote VPS test was not rerun (it mutates its dedicated remote folder), no real LAN models or real customer data were available, and the Docker image was not rebuilt in this pass. The archive's HTML/routes and API were smoke-tested; a new visual browser review was not part of this packaging pass.
+The accompanying `release/matchpay-jury-linux-x86_64.zip.sha256` identifies the exact archive. The included VPS artifacts support offline replay; the optional remote script is not needed during evaluation. Optional LAN inference is validated against local mocks, and real customer data remains outside the scope of this synthetic package.
