@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Odoo ETL Console{% endblock %}
+
+{% block content %}
+<div class="console-layout">
+
+  <!-- ============================================================ -->
+  <!-- Section 1: Credentials -->
+  <!-- ============================================================ -->
+  <section class="panel" id="credentials-panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Connection credentials</h2>
+      <p class="panel-desc">Enter your Odoo instance details and target database URI. Credentials stay in server memory for this session only.</p>
+    </div>
+
+    <form id="credentials-form" class="form" autocomplete="off" novalidate>
+
+      <!-- Odoo connection -->
+      <fieldset class="form-group">
+        <legend class="group-label">Odoo source</legend>
+
+        <div class="form-row form-row-2">
+          <div class="form-field form-field-wide">
+            <label for="odoo_url">Odoo URL</label>
+            <input type="url" id="odoo_url" name="odoo_url"
+                   placeholder="https://mycompany.odoo.com"
+                   required autocomplete="off">
+            <div class="field-warn" id="http-warn" hidden>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 10.5a.75.75 0 110-1.5.75.75 0 010 1.5zM8.75 4.5v4a.75.75 0 01-1.5 0v-4a.75.75 0 011.5 0z"/></svg>
+              <span>Using HTTP — credentials will be sent unencrypted. Use HTTPS in production.</span>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="odoo_db">Database</label>
+            <input type="text" id="odoo_db" name="odoo_db"
+                   placeholder="mycompany-db"
+                   required autocomplete="off">
+          </div>
+        </div>
+
+        <div class="form-row form-row-2">
+          <div class="form-field">
+            <label for="odoo_username">Username</label>
+            <input type="text" id="odoo_username" name="odoo_username"
+                   placeholder="admin@example.com"
+                   required autocomplete="off">
+          </div>
+          <div class="form-field">
+            <label for="odoo_api_key">API Key / Password</label>
+            <input type="password" id="odoo_api_key" name="odoo_api_key"
+                   placeholder="Enter API key"
+                   required autocomplete="new-password">
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Target DB -->
+      <fieldset class="form-group">
+        <legend class="group-label">Target database</legend>
+
+        <div class="form-field">
+          <label for="target_database_url">Database URI</label>
+          <input type="text" id="target_database_url" name="target_database_url"
+                 placeholder="postgresql+psycopg://user:pass@host:5432/dbname"
+                 required autocomplete="off"
+                 class="input-mono">
+          <p class="field-hint">SQLAlchemy connection string. Passwords are never echoed in error messages.</p>
+        </div>
+      </fieldset>
+
+      <!-- Sync options -->
+      <fieldset class="form-group">
+        <legend class="group-label">Sync options</legend>
+
+        <div class="form-row form-row-2">
+          <div class="form-field">
+            <label for="batch_size">Batch size</label>
+            <input type="number" id="batch_size" name="batch_size"
+                   value="1000" min="1" max="100000"
+                   required>
+          </div>
+          <div class="form-field form-field-wide">
+            <label for="models">Models</label>
+            <textarea id="models" name="models" rows="3"
+                      placeholder="res.partner, sale.order&#10;One per line or comma-separated. Leave empty to auto-discover."
+                      class="input-mono"></textarea>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button type="button" id="btn-test-odoo" class="btn btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M5.5 8l2 2 3.5-4"/></svg>
+          Test Odoo
+        </button>
+        <button type="button" id="btn-test-db" class="btn btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M5.5 8l2 2 3.5-4"/></svg>
+          Test database
+        </button>
+        <div class="form-actions-spacer"></div>
+        <button type="button" id="btn-run-sync" class="btn btn-primary" disabled>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 3v10l9-5z"/></svg>
+          Run sync
+        </button>
+      </div>
+    </form>
+
+    <!-- Test results -->
+    <div id="test-results" class="test-results" hidden>
+      <div id="test-odoo-result" class="test-result" hidden></div>
+      <div id="test-db-result" class="test-result" hidden></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- Section 2: Sync progress & results -->
+  <!-- ============================================================ -->
+  <section class="panel" id="sync-panel" hidden>
+    <div class="panel-header">
+      <h2 class="panel-title">Sync progress</h2>
+      <div class="progress-bar-wrap" id="progress-wrap" hidden>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <span class="progress-label" id="progress-label">0 / 0</span>
+      </div>
+    </div>
+
+    <div id="sync-status-msg" class="sync-status-msg">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="sync-status-text">Starting...</span>
+    </div>
+
+    <div id="results-table-wrap" hidden>
+      <table class="results-table" id="results-table">
+        <thead>
+          <tr>
+            <th class="col-model">Model</th>
+            <th class="col-status">Status</th>
+            <th class="col-records">Records</th>
+            <th class="col-error">Error</th>
+          </tr>
+        </thead>
+        <tbody id="results-body">
+        </tbody>
+      </table>
+    </div>
+
+    <div id="sync-summary" class="sync-summary" hidden>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
